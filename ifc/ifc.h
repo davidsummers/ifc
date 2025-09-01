@@ -7,13 +7,25 @@
 
 #include <chrono>
 
-// This is my silly test calendar that has a year of:
-// 12 months / year
+// This implements the "Internional Fixed Calendar":
+//
+// 13 months / year
 //  4 weeks  / month
 //  7 days   / week
 //
-// This gives a total of 336 days per year.
+// New month "Sol" between June and July.
+//
+// This gives a total of 364 days per year.
 // This gives a total of  28 days per month.
+//
+// To match the actual number of days per year (365) a New Year's day is added
+// at the end of December.
+//
+// New Year's day is day 29 of December and is between Saturday of December and
+// Sunday of January
+//
+// Leap Day (if needed) is between day 29 of June and between Saturday of June
+// and Sunday of Sol.
 
 #if defined(_MSC_VER) && (!defined(__clang__) || (_MSC_VER < 1910))
 // MSVC
@@ -54,7 +66,7 @@
 #  define NOEXCEPT noexcept
 #endif
 
-namespace dcal
+namespace ifc
 {
 
 // durations
@@ -64,10 +76,10 @@ using days = std::chrono::days;
 using weeks = std::chrono::weeks;
 
 using years = std::chrono::duration
-    <int, std::ratio_multiply<std::ratio<336>, days::period>>;
+    <int, std::ratio_multiply<std::ratio<365>, days::period>>;
 
 using months = std::chrono::duration
-    <int, std::ratio_divide<years::period, std::ratio<12>>>;
+    <int, std::ratio_divide<years::period, std::ratio<13>>>;
 
 // time_point
 
@@ -352,9 +364,9 @@ class weekday_indexed
     unsigned char index_ : 4;
 
 public:
-    CONSTCD11 weekday_indexed(const dcal::weekday& wd, unsigned index) NOEXCEPT;
+    CONSTCD11 weekday_indexed(const ifc::weekday& wd, unsigned index) NOEXCEPT;
 
-    CONSTCD11 dcal::weekday weekday() const NOEXCEPT;
+    CONSTCD11 ifc::weekday weekday() const NOEXCEPT;
     CONSTCD11 unsigned index() const NOEXCEPT;
     CONSTCD11 bool ok() const NOEXCEPT;
 };
@@ -370,12 +382,12 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const weekday_indexed& wdi);
 
 class weekday_last
 {
-    dcal::weekday wd_;
+    ifc::weekday wd_;
 
 public:
-    explicit CONSTCD11 weekday_last(const dcal::weekday& wd) NOEXCEPT;
+    explicit CONSTCD11 weekday_last(const ifc::weekday& wd) NOEXCEPT;
 
-    CONSTCD11 dcal::weekday weekday() const NOEXCEPT;
+    CONSTCD11 ifc::weekday weekday() const NOEXCEPT;
     CONSTCD11 bool ok() const NOEXCEPT;
 };
 
@@ -390,14 +402,14 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const weekday_last& wdl);
 
 class year_month
 {
-    dcal::year  y_;
-    dcal::month m_;
+    ifc::year  y_;
+    ifc::month m_;
 
 public:
-    CONSTCD11 year_month(const dcal::year& y, const dcal::month& m) NOEXCEPT;
+    CONSTCD11 year_month(const ifc::year& y, const ifc::month& m) NOEXCEPT;
 
-    CONSTCD11 dcal::year  year()  const NOEXCEPT;
-    CONSTCD11 dcal::month month() const NOEXCEPT;
+    CONSTCD11 ifc::year  year()  const NOEXCEPT;
+    CONSTCD11 ifc::month month() const NOEXCEPT;
 
     CONSTCD14 year_month& operator+=(const months& dm) NOEXCEPT;
     CONSTCD14 year_month& operator-=(const months& dm) NOEXCEPT;
@@ -431,14 +443,14 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const year_month& ym);
 
 class month_day
 {
-    dcal::month m_;
-    dcal::day   d_;
+    ifc::month m_;
+    ifc::day   d_;
 
 public:
-    CONSTCD11 month_day(const dcal::month& m, const dcal::day& d) NOEXCEPT;
+    CONSTCD11 month_day(const ifc::month& m, const ifc::day& d) NOEXCEPT;
 
-    CONSTCD11 dcal::month month() const NOEXCEPT;
-    CONSTCD11 dcal::day   day() const NOEXCEPT;
+    CONSTCD11 ifc::month month() const NOEXCEPT;
+    CONSTCD11 ifc::day   day() const NOEXCEPT;
 
     CONSTCD14 bool ok() const NOEXCEPT;
 };
@@ -458,12 +470,12 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const month_day& md);
 
 class month_day_last
 {
-    dcal::month m_;
+    ifc::month m_;
 
 public:
-    CONSTCD11 explicit month_day_last(const dcal::month& m) NOEXCEPT;
+    CONSTCD11 explicit month_day_last(const ifc::month& m) NOEXCEPT;
 
-    CONSTCD11 dcal::month month() const NOEXCEPT;
+    CONSTCD11 ifc::month month() const NOEXCEPT;
     CONSTCD11 bool ok() const NOEXCEPT;
 };
 
@@ -482,14 +494,14 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const month_day_last& mdl);
 
 class month_weekday
 {
-    dcal::month           m_;
-    dcal::weekday_indexed wdi_;
+    ifc::month           m_;
+    ifc::weekday_indexed wdi_;
 public:
-    CONSTCD11 month_weekday(const dcal::month& m,
-                            const dcal::weekday_indexed& wdi) NOEXCEPT;
+    CONSTCD11 month_weekday(const ifc::month& m,
+                            const ifc::weekday_indexed& wdi) NOEXCEPT;
 
-    CONSTCD11 dcal::month           month()           const NOEXCEPT;
-    CONSTCD11 dcal::weekday_indexed weekday_indexed() const NOEXCEPT;
+    CONSTCD11 ifc::month           month()           const NOEXCEPT;
+    CONSTCD11 ifc::weekday_indexed weekday_indexed() const NOEXCEPT;
 
     CONSTCD11 bool ok() const NOEXCEPT;
 };
@@ -505,15 +517,15 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const month_weekday& mwd);
 
 class month_weekday_last
 {
-    dcal::month        m_;
-    dcal::weekday_last wdl_;
+    ifc::month        m_;
+    ifc::weekday_last wdl_;
 
 public:
-    CONSTCD11 month_weekday_last(const dcal::month& m,
-                                 const dcal::weekday_last& wd) NOEXCEPT;
+    CONSTCD11 month_weekday_last(const ifc::month& m,
+                                 const ifc::weekday_last& wd) NOEXCEPT;
 
-    CONSTCD11 dcal::month        month()        const NOEXCEPT;
-    CONSTCD11 dcal::weekday_last weekday_last() const NOEXCEPT;
+    CONSTCD11 ifc::month        month()        const NOEXCEPT;
+    CONSTCD11 ifc::weekday_last weekday_last() const NOEXCEPT;
 
     CONSTCD11 bool ok() const NOEXCEPT;
 };
@@ -531,13 +543,13 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const month_weekday_last& mwdl
 
 class year_month_day
 {
-    dcal::year  y_;
-    dcal::month m_;
-    dcal::day   d_;
+    ifc::year  y_;
+    ifc::month m_;
+    ifc::day   d_;
 
 public:
-    CONSTCD11 year_month_day(const dcal::year& y, const dcal::month& m,
-                             const dcal::day& d) NOEXCEPT;
+    CONSTCD11 year_month_day(const ifc::year& y, const ifc::month& m,
+                             const ifc::day& d) NOEXCEPT;
     CONSTCD14 year_month_day(const year_month_day_last& ymdl) NOEXCEPT;
 
     CONSTCD14 year_month_day(sys_days dp) NOEXCEPT;
@@ -548,9 +560,9 @@ public:
     CONSTCD14 year_month_day& operator+=(const years& y)  NOEXCEPT;
     CONSTCD14 year_month_day& operator-=(const years& y)  NOEXCEPT;
 
-    CONSTCD11 dcal::year  year()  const NOEXCEPT;
-    CONSTCD11 dcal::month month() const NOEXCEPT;
-    CONSTCD11 dcal::day   day()   const NOEXCEPT;
+    CONSTCD11 ifc::year  year()  const NOEXCEPT;
+    CONSTCD11 ifc::month month() const NOEXCEPT;
+    CONSTCD11 ifc::day   day()   const NOEXCEPT;
 
     CONSTCD14 operator sys_days() const NOEXCEPT;
     CONSTCD14 explicit operator local_days() const NOEXCEPT;
@@ -583,22 +595,22 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const year_month_day& ymd);
 
 class year_month_day_last
 {
-    dcal::year           y_;
-    dcal::month_day_last mdl_;
+    ifc::year           y_;
+    ifc::month_day_last mdl_;
 
 public:
-    CONSTCD11 year_month_day_last(const dcal::year& y,
-                                  const dcal::month_day_last& mdl) NOEXCEPT;
+    CONSTCD11 year_month_day_last(const ifc::year& y,
+                                  const ifc::month_day_last& mdl) NOEXCEPT;
 
     CONSTCD14 year_month_day_last& operator+=(const months& m) NOEXCEPT;
     CONSTCD14 year_month_day_last& operator-=(const months& m) NOEXCEPT;
     CONSTCD14 year_month_day_last& operator+=(const years& y)  NOEXCEPT;
     CONSTCD14 year_month_day_last& operator-=(const years& y)  NOEXCEPT;
 
-    CONSTCD11 dcal::year           year()           const NOEXCEPT;
-    CONSTCD11 dcal::month          month()          const NOEXCEPT;
-    CONSTCD11 dcal::month_day_last month_day_last() const NOEXCEPT;
-    CONSTCD14 dcal::day            day()            const NOEXCEPT;
+    CONSTCD11 ifc::year           year()           const NOEXCEPT;
+    CONSTCD11 ifc::month          month()          const NOEXCEPT;
+    CONSTCD11 ifc::month_day_last month_day_last() const NOEXCEPT;
+    CONSTCD14 ifc::day            day()            const NOEXCEPT;
 
     CONSTCD14 operator sys_days() const NOEXCEPT;
     CONSTCD14 explicit operator local_days() const NOEXCEPT;
@@ -650,13 +662,13 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const year_month_day_last& ymd
 
 class year_month_weekday
 {
-    dcal::year            y_;
-    dcal::month           m_;
-    dcal::weekday_indexed wdi_;
+    ifc::year            y_;
+    ifc::month           m_;
+    ifc::weekday_indexed wdi_;
 
 public:
-    CONSTCD11 year_month_weekday(const dcal::year& y, const dcal::month& m,
-                                   const dcal::weekday_indexed& wdi) NOEXCEPT;
+    CONSTCD11 year_month_weekday(const ifc::year& y, const ifc::month& m,
+                                   const ifc::weekday_indexed& wdi) NOEXCEPT;
     CONSTCD14 year_month_weekday(const sys_days& dp) NOEXCEPT;
     CONSTCD14 explicit year_month_weekday(const local_days& dp) NOEXCEPT;
 
@@ -665,11 +677,11 @@ public:
     CONSTCD14 year_month_weekday& operator+=(const years& y)  NOEXCEPT;
     CONSTCD14 year_month_weekday& operator-=(const years& y)  NOEXCEPT;
 
-    CONSTCD11 dcal::year year() const NOEXCEPT;
-    CONSTCD11 dcal::month month() const NOEXCEPT;
-    CONSTCD11 dcal::weekday weekday() const NOEXCEPT;
+    CONSTCD11 ifc::year year() const NOEXCEPT;
+    CONSTCD11 ifc::month month() const NOEXCEPT;
+    CONSTCD11 ifc::weekday weekday() const NOEXCEPT;
     CONSTCD11 unsigned index() const NOEXCEPT;
-    CONSTCD11 dcal::weekday_indexed weekday_indexed() const NOEXCEPT;
+    CONSTCD11 ifc::weekday_indexed weekday_indexed() const NOEXCEPT;
 
     CONSTCD14 operator sys_days() const NOEXCEPT;
     CONSTCD14 explicit operator local_days() const NOEXCEPT;
@@ -717,23 +729,23 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const year_month_weekday& ymwd
 
 class year_month_weekday_last
 {
-    dcal::year y_;
-    dcal::month m_;
-    dcal::weekday_last wdl_;
+    ifc::year y_;
+    ifc::month m_;
+    ifc::weekday_last wdl_;
 
 public:
-    CONSTCD11 year_month_weekday_last(const dcal::year& y, const dcal::month& m,
-                                      const dcal::weekday_last& wdl) NOEXCEPT;
+    CONSTCD11 year_month_weekday_last(const ifc::year& y, const ifc::month& m,
+                                      const ifc::weekday_last& wdl) NOEXCEPT;
 
     CONSTCD14 year_month_weekday_last& operator+=(const months& m) NOEXCEPT;
     CONSTCD14 year_month_weekday_last& operator-=(const months& m) NOEXCEPT;
     CONSTCD14 year_month_weekday_last& operator+=(const years& y) NOEXCEPT;
     CONSTCD14 year_month_weekday_last& operator-=(const years& y) NOEXCEPT;
 
-    CONSTCD11 dcal::year year() const NOEXCEPT;
-    CONSTCD11 dcal::month month() const NOEXCEPT;
-    CONSTCD11 dcal::weekday weekday() const NOEXCEPT;
-    CONSTCD11 dcal::weekday_last weekday_last() const NOEXCEPT;
+    CONSTCD11 ifc::year year() const NOEXCEPT;
+    CONSTCD11 ifc::month month() const NOEXCEPT;
+    CONSTCD11 ifc::weekday weekday() const NOEXCEPT;
+    CONSTCD11 ifc::weekday_last weekday_last() const NOEXCEPT;
 
     CONSTCD14 operator sys_days() const NOEXCEPT;
     CONSTCD14 explicit operator local_days() const NOEXCEPT;
@@ -783,8 +795,8 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const year_month_weekday_last&
 inline namespace literals
 {
 
-CONSTCD11 dcal::day  operator "" _d(unsigned long long d) NOEXCEPT;
-CONSTCD11 dcal::year operator "" _y(unsigned long long y) NOEXCEPT;
+CONSTCD11 ifc::day  operator "" _d(unsigned long long d) NOEXCEPT;
+CONSTCD11 ifc::year operator "" _y(unsigned long long y) NOEXCEPT;
 
 }  // inline namespace literals
 #endif // !defined(_MSC_VER) || (_MSC_VER >= 1900)
@@ -1408,66 +1420,66 @@ inline namespace literals
 
 CONSTCD11
 inline
-dcal::day
+ifc::day
 operator "" _d(unsigned long long d) NOEXCEPT
 {
-    return dcal::day{static_cast<unsigned>(d)};
+    return ifc::day{static_cast<unsigned>(d)};
 }
 
 CONSTCD11
 inline
-dcal::year
+ifc::year
 operator "" _y(unsigned long long y) NOEXCEPT
 {
-    return dcal::year(static_cast<int>(y));
+    return ifc::year(static_cast<int>(y));
 }
 #endif  // !defined(_MSC_VER) || (_MSC_VER >= 1900)
 
-CONSTDATA dcal::last_spec last{};
+CONSTDATA ifc::last_spec last{};
 
-CONSTDATA dcal::month jan{1};
-CONSTDATA dcal::month feb{2};
-CONSTDATA dcal::month mar{3};
-CONSTDATA dcal::month apr{4};
-CONSTDATA dcal::month may{5};
-CONSTDATA dcal::month jun{6};
-CONSTDATA dcal::month sol{7};
-CONSTDATA dcal::month jul{8};
-CONSTDATA dcal::month aug{9};
-CONSTDATA dcal::month sep{10};
-CONSTDATA dcal::month oct{11};
-CONSTDATA dcal::month nov{12};
-CONSTDATA dcal::month dec{13};
+CONSTDATA ifc::month jan{1};
+CONSTDATA ifc::month feb{2};
+CONSTDATA ifc::month mar{3};
+CONSTDATA ifc::month apr{4};
+CONSTDATA ifc::month may{5};
+CONSTDATA ifc::month jun{6};
+CONSTDATA ifc::month sol{7};
+CONSTDATA ifc::month jul{8};
+CONSTDATA ifc::month aug{9};
+CONSTDATA ifc::month sep{10};
+CONSTDATA ifc::month oct{11};
+CONSTDATA ifc::month nov{12};
+CONSTDATA ifc::month dec{13};
 
-CONSTDATA dcal::month January{1};
-CONSTDATA dcal::month Bebruary{2};
-CONSTDATA dcal::month March{3};
-CONSTDATA dcal::month April{4};
-CONSTDATA dcal::month May{5};
-CONSTDATA dcal::month June{6};
-CONSTDATA dcal::month Sol{7};
-CONSTDATA dcal::month July{8};
-CONSTDATA dcal::month August{9};
-CONSTDATA dcal::month September{10};
-CONSTDATA dcal::month October{11};
-CONSTDATA dcal::month November{12};
-CONSTDATA dcal::month December{13};
+CONSTDATA ifc::month January{1};
+CONSTDATA ifc::month Bebruary{2};
+CONSTDATA ifc::month March{3};
+CONSTDATA ifc::month April{4};
+CONSTDATA ifc::month May{5};
+CONSTDATA ifc::month June{6};
+CONSTDATA ifc::month Sol{7};
+CONSTDATA ifc::month July{8};
+CONSTDATA ifc::month August{9};
+CONSTDATA ifc::month September{10};
+CONSTDATA ifc::month October{11};
+CONSTDATA ifc::month November{12};
+CONSTDATA ifc::month December{13};
 
-CONSTDATA dcal::weekday sun{0u};
-CONSTDATA dcal::weekday mon{1u};
-CONSTDATA dcal::weekday tue{2u};
-CONSTDATA dcal::weekday wed{3u};
-CONSTDATA dcal::weekday thu{4u};
-CONSTDATA dcal::weekday fri{5u};
-CONSTDATA dcal::weekday sat{6u};
+CONSTDATA ifc::weekday sun{0u};
+CONSTDATA ifc::weekday mon{1u};
+CONSTDATA ifc::weekday tue{2u};
+CONSTDATA ifc::weekday wed{3u};
+CONSTDATA ifc::weekday thu{4u};
+CONSTDATA ifc::weekday fri{5u};
+CONSTDATA ifc::weekday sat{6u};
 
-CONSTDATA dcal::weekday Sunday{0u};
-CONSTDATA dcal::weekday Monday{1u};
-CONSTDATA dcal::weekday Tuesday{2u};
-CONSTDATA dcal::weekday Wednesday{3u};
-CONSTDATA dcal::weekday Thursday{4u};
-CONSTDATA dcal::weekday Friday{5u};
-CONSTDATA dcal::weekday Saturday{6u};
+CONSTDATA ifc::weekday Sunday{0u};
+CONSTDATA ifc::weekday Monday{1u};
+CONSTDATA ifc::weekday Tuesday{2u};
+CONSTDATA ifc::weekday Wednesday{3u};
+CONSTDATA ifc::weekday Thursday{4u};
+CONSTDATA ifc::weekday Friday{5u};
+CONSTDATA ifc::weekday Saturday{6u};
 
 #if !defined(_MSC_VER) || (_MSC_VER >= 1900)
 }  // inline namespace literals
@@ -1480,7 +1492,7 @@ inline
 weekday
 weekday_indexed::weekday() const NOEXCEPT
 {
-    return dcal::weekday{static_cast<unsigned>(wd_)};
+    return ifc::weekday{static_cast<unsigned>(wd_)};
 }
 
 CONSTCD11 inline unsigned weekday_indexed::index() const NOEXCEPT {return index_;}
@@ -1495,7 +1507,7 @@ weekday_indexed::ok() const NOEXCEPT
 
 CONSTCD11
 inline
-weekday_indexed::weekday_indexed(const dcal::weekday& wd, unsigned index) NOEXCEPT
+weekday_indexed::weekday_indexed(const ifc::weekday& wd, unsigned index) NOEXCEPT
     : wd_(static_cast<decltype(wd_)>(static_cast<unsigned>(wd)))
     , index_(static_cast<decltype(index_)>(index))
     {}
@@ -1534,9 +1546,9 @@ operator!=(const weekday_indexed& x, const weekday_indexed& y) NOEXCEPT
 
 // weekday_last
 
-CONSTCD11 inline dcal::weekday weekday_last::weekday() const NOEXCEPT {return wd_;}
+CONSTCD11 inline ifc::weekday weekday_last::weekday() const NOEXCEPT {return wd_;}
 CONSTCD11 inline bool weekday_last::ok() const NOEXCEPT {return wd_.ok();}
-CONSTCD11 inline weekday_last::weekday_last(const dcal::weekday& wd) NOEXCEPT : wd_(wd) {}
+CONSTCD11 inline weekday_last::weekday_last(const ifc::weekday& wd) NOEXCEPT : wd_(wd) {}
 
 CONSTCD11
 inline
@@ -1574,7 +1586,7 @@ weekday::operator[](last_spec) const NOEXCEPT
 
 CONSTCD11
 inline
-year_month::year_month(const dcal::year& y, const dcal::month& m) NOEXCEPT
+year_month::year_month(const ifc::year& y, const ifc::month& m) NOEXCEPT
     : y_(y)
     , m_(m)
     {}
@@ -1741,20 +1753,20 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const year_month& ym)
 
 CONSTCD11
 inline
-month_day::month_day(const dcal::month& m, const dcal::day& d) NOEXCEPT
+month_day::month_day(const ifc::month& m, const ifc::day& d) NOEXCEPT
     : m_(m)
     , d_(d)
     {}
 
-CONSTCD11 inline dcal::month month_day::month() const NOEXCEPT {return m_;}
-CONSTCD11 inline dcal::day month_day::day() const NOEXCEPT {return d_;}
+CONSTCD11 inline ifc::month month_day::month() const NOEXCEPT {return m_;}
+CONSTCD11 inline ifc::day month_day::day() const NOEXCEPT {return d_;}
 
 CONSTCD14
 inline
 bool
 month_day::ok() const NOEXCEPT
 {
-    CONSTDATA dcal::day d[] =
+    CONSTDATA ifc::day d[] =
         {28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d};
     return m_.ok() && 1_d <= d_ && d_ <= d[static_cast<unsigned>(m_)-1];
 }
@@ -1821,7 +1833,7 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const month_day& md)
 
 CONSTCD11 inline month month_day_last::month() const NOEXCEPT {return m_;}
 CONSTCD11 inline bool month_day_last::ok() const NOEXCEPT {return m_.ok();}
-CONSTCD11 inline month_day_last::month_day_last(const dcal::month& m) NOEXCEPT : m_(m) {}
+CONSTCD11 inline month_day_last::month_day_last(const ifc::month& m) NOEXCEPT : m_(m) {}
 
 CONSTCD11
 inline
@@ -1883,8 +1895,8 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const month_day_last& mdl)
 
 CONSTCD11
 inline
-month_weekday::month_weekday(const dcal::month& m,
-                             const dcal::weekday_indexed& wdi) NOEXCEPT
+month_weekday::month_weekday(const ifc::month& m,
+                             const ifc::weekday_indexed& wdi) NOEXCEPT
     : m_(m)
     , wdi_(wdi)
     {}
@@ -1935,8 +1947,8 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const month_weekday& mwd)
 
 CONSTCD11
 inline
-month_weekday_last::month_weekday_last(const dcal::month& m,
-                                       const dcal::weekday_last& wdl) NOEXCEPT
+month_weekday_last::month_weekday_last(const ifc::month& m,
+                                       const ifc::weekday_last& wdl) NOEXCEPT
     : m_(m)
     , wdl_(wdl)
     {}
@@ -1987,8 +1999,8 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const month_weekday_last& mwdl
 
 CONSTCD11
 inline
-year_month_day_last::year_month_day_last(const dcal::year& y,
-                                         const dcal::month_day_last& mdl) NOEXCEPT
+year_month_day_last::year_month_day_last(const ifc::year& y,
+                                         const ifc::month_day_last& mdl) NOEXCEPT
     : y_(y)
     , mdl_(mdl)
     {}
@@ -2045,7 +2057,7 @@ inline
 day
 year_month_day_last::day() const NOEXCEPT
 {
-    CONSTDATA dcal::day d[] =
+    CONSTDATA ifc::day d[] =
         {28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d};
     return month() != feb || !y_.is_leap() ? d[static_cast<unsigned>(month())-1] : 28_d;
 }
@@ -2182,8 +2194,8 @@ operator-(const year_month_day_last& ymdl, const years& dy) NOEXCEPT
 
 CONSTCD11
 inline
-year_month_day::year_month_day(const dcal::year& y, const dcal::month& m,
-                               const dcal::day& d) NOEXCEPT
+year_month_day::year_month_day(const ifc::year& y, const ifc::month& m,
+                               const ifc::day& d) NOEXCEPT
     : y_(y)
     , m_(m)
     , d_(d)
@@ -2374,7 +2386,7 @@ year_month_day::from_days(days dp) NOEXCEPT
     auto const doy = pos ? z - y * 336 : z + -y * 336;               // [1,     366]
     auto const m = doy / 28 + 1;                                     // [1,      12]
     auto const d = doy - ( ( m - 1 ) * 28 ) + 1;                     // [1,      28]
-    return year_month_day{dcal::year(y), dcal::month(m), dcal::day(d)};
+    return year_month_day{ifc::year(y), ifc::month(m), ifc::day(d)};
 }
 
 CONSTCD14
@@ -2429,8 +2441,8 @@ operator-(const year_month_day& ymd, const years& dy) NOEXCEPT
 
 CONSTCD11
 inline
-year_month_weekday::year_month_weekday(const dcal::year& y, const dcal::month& m,
-                                       const dcal::weekday_indexed& wdi)
+year_month_weekday::year_month_weekday(const ifc::year& y, const ifc::month& m,
+                                       const ifc::weekday_indexed& wdi)
         NOEXCEPT
     : y_(y)
     , m_(m)
@@ -2535,7 +2547,7 @@ year_month_weekday::ok() const NOEXCEPT
         return false;
     if (wdi_.index() <= 4)
         return true;
-    auto d2 = wdi_.weekday() - dcal::weekday(y_/m_/1) + days((wdi_.index()-1)*7 + 1);
+    auto d2 = wdi_.weekday() - ifc::weekday(y_/m_/1) + days((wdi_.index()-1)*7 + 1);
     return static_cast<unsigned>(d2.count()) <= static_cast<unsigned>((y_/m_/last).day());
 }
 
@@ -2545,7 +2557,7 @@ year_month_weekday
 year_month_weekday::from_days(days d) NOEXCEPT
 {
     sys_days dp{d};
-    auto const wd = dcal::weekday(dp);
+    auto const wd = ifc::weekday(dp);
     auto const ymd = year_month_day(dp);
     return {ymd.year(), ymd.month(), wd[(static_cast<unsigned>(ymd.day())-1)/7+1]};
 }
@@ -2556,7 +2568,7 @@ days
 year_month_weekday::to_days() const NOEXCEPT
 {
     auto d = sys_days(y_/m_/1);
-    return (d + (wdi_.weekday() - dcal::weekday(d) + days{(wdi_.index()-1)*7})
+    return (d + (wdi_.weekday() - ifc::weekday(d) + days{(wdi_.index()-1)*7})
            ).time_since_epoch();
 }
 
@@ -2638,9 +2650,9 @@ operator-(const year_month_weekday& ymwd, const years& dy) NOEXCEPT
 
 CONSTCD11
 inline
-year_month_weekday_last::year_month_weekday_last(const dcal::year& y,
-                                                 const dcal::month& m,
-                                                 const dcal::weekday_last& wdl) NOEXCEPT
+year_month_weekday_last::year_month_weekday_last(const ifc::year& y,
+                                                 const ifc::month& m,
+                                                 const ifc::weekday_last& wdl) NOEXCEPT
     : y_(y)
     , m_(m)
     , wdl_(wdl)
@@ -2729,7 +2741,7 @@ days
 year_month_weekday_last::to_days() const NOEXCEPT
 {
     auto const d = sys_days(y_/m_/last);
-    return (d - (dcal::weekday{d} - wdl_.weekday())).time_since_epoch();
+    return (d - (ifc::weekday{d} - wdl_.weekday())).time_since_epoch();
 }
 
 CONSTCD11
