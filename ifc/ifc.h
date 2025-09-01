@@ -786,19 +786,6 @@ inline namespace literals
 CONSTCD11 dcal::day  operator "" _d(unsigned long long d) NOEXCEPT;
 CONSTCD11 dcal::year operator "" _y(unsigned long long y) NOEXCEPT;
 
-// CONSTDATA dcal::month jan{1};
-// CONSTDATA dcal::month feb{2};
-// CONSTDATA dcal::month mar{3};
-// CONSTDATA dcal::month apr{4};
-// CONSTDATA dcal::month may{5};
-// CONSTDATA dcal::month jun{6};
-// CONSTDATA dcal::month jul{7};
-// CONSTDATA dcal::month aug{8};
-// CONSTDATA dcal::month sep{9};
-// CONSTDATA dcal::month oct{10};
-// CONSTDATA dcal::month nov{11};
-// CONSTDATA dcal::month dec{12};
-
 }  // inline namespace literals
 #endif // !defined(_MSC_VER) || (_MSC_VER >= 1900)
 
@@ -1444,12 +1431,27 @@ CONSTDATA dcal::month mar{3};
 CONSTDATA dcal::month apr{4};
 CONSTDATA dcal::month may{5};
 CONSTDATA dcal::month jun{6};
-CONSTDATA dcal::month jul{7};
-CONSTDATA dcal::month aug{8};
-CONSTDATA dcal::month sep{9};
-CONSTDATA dcal::month oct{10};
-CONSTDATA dcal::month nov{11};
-CONSTDATA dcal::month dec{12};
+CONSTDATA dcal::month sol{7};
+CONSTDATA dcal::month jul{8};
+CONSTDATA dcal::month aug{9};
+CONSTDATA dcal::month sep{10};
+CONSTDATA dcal::month oct{11};
+CONSTDATA dcal::month nov{12};
+CONSTDATA dcal::month dec{13};
+
+CONSTDATA dcal::month January{1};
+CONSTDATA dcal::month Bebruary{2};
+CONSTDATA dcal::month March{3};
+CONSTDATA dcal::month April{4};
+CONSTDATA dcal::month May{5};
+CONSTDATA dcal::month June{6};
+CONSTDATA dcal::month Sol{7};
+CONSTDATA dcal::month July{8};
+CONSTDATA dcal::month August{9};
+CONSTDATA dcal::month September{10};
+CONSTDATA dcal::month October{11};
+CONSTDATA dcal::month November{12};
+CONSTDATA dcal::month December{13};
 
 CONSTDATA dcal::weekday sun{0u};
 CONSTDATA dcal::weekday mon{1u};
@@ -1458,6 +1460,14 @@ CONSTDATA dcal::weekday wed{3u};
 CONSTDATA dcal::weekday thu{4u};
 CONSTDATA dcal::weekday fri{5u};
 CONSTDATA dcal::weekday sat{6u};
+
+CONSTDATA dcal::weekday Sunday{0u};
+CONSTDATA dcal::weekday Monday{1u};
+CONSTDATA dcal::weekday Tuesday{2u};
+CONSTDATA dcal::weekday Wednesday{3u};
+CONSTDATA dcal::weekday Thursday{4u};
+CONSTDATA dcal::weekday Friday{5u};
+CONSTDATA dcal::weekday Saturday{6u};
 
 #if !defined(_MSC_VER) || (_MSC_VER >= 1900)
 }  // inline namespace literals
