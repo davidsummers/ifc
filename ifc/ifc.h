@@ -340,6 +340,8 @@ public:
     CONSTCD11 weekday_indexed operator[](unsigned index) const NOEXCEPT;
     CONSTCD11 weekday_last    operator[](last_spec)      const NOEXCEPT;
 
+    CONSTCD11 unsigned c_encoding( ) const NOEXCEPT;
+
 private:
     static CONSTCD11 unsigned char weekday_from_days(int z) NOEXCEPT;
 };
@@ -1300,6 +1302,7 @@ CONSTCD14 inline weekday& weekday::operator++() NOEXCEPT {if (++wd_ == 7) wd_ = 
 CONSTCD14 inline weekday weekday::operator++(int) NOEXCEPT {auto tmp(*this); ++(*this); return tmp;}
 CONSTCD14 inline weekday& weekday::operator--() NOEXCEPT {if (wd_-- == 0) wd_ = 6; return *this;}
 CONSTCD14 inline weekday weekday::operator--(int) NOEXCEPT {auto tmp(*this); --(*this); return tmp;}
+CONSTCD11 inline unsigned weekday::c_encoding() const NOEXCEPT { return wd_ % 7; }
 
 CONSTCD14
 inline

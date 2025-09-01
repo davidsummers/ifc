@@ -18,7 +18,7 @@
 [  Haskell ](https://github.com/BartoszMilewski/Calendar/blob/master/Main.hs)
 */
 
-namespace cal  = std::chrono;
+namespace cal   = ifc;
 using date_t    = cal::sys_days;
 using dates_t   = std::vector< date_t >;
 
