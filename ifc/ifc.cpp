@@ -89,7 +89,7 @@ static void MakeCalendar( const uint16_t year_,
         ostr_ << std::setiosflags( std::ios::left ) 
               << std::setw( 25 )
               << (   row == -2          ?  "        " + std::format( "{0:%b}", mo.front( ).first )
-           :         row == -1          ?  " Su Mo Tu We Th Fr Sa"
+           :         row == -1          ?  " Su Mo Tu We Th Fr Sa Ho"
            : size_t( row ) < mo.size( ) ?  mo[ row ].second // formatted week
            :                               "                     " );
       }
