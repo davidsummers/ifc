@@ -10,21 +10,21 @@ Attributes:
 4. Leap Year:   366 days = ( 13 * 28 ) + New Year's day (NYD) + Leap Day (LPD).
 
 The year has 13 months of:
-January
-February
-March
-April
-May
-June
-(Leap Day (if needed) between Saturday of June and Sunday of Sol.)
-Sol
-July
-August
-September
-October
-November
-December
-(New Year's day between Saturday of December and Sunday of January.)
+- January
+- February
+- March
+- April
+- May
+- June
+- (Leap Day (if needed) between Saturday of June and Sunday of Sol.)
+- Sol
+- July
+- August
+- September
+- October
+- November
+- December
+- (New Year's day between Saturday of December and Sunday of January.)
 
 Special Days:
 1. New Years day at last of December after December 28 and before Janurary 1.
