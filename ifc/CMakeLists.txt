@@ -1,5 +1,4 @@
 cmake_minimum_required( VERSION 4.0 )
-project( DCalRangeless )
 
 # Set standard C++ 23
 set( CMAKE_CXX_STANDARD          23  )
@@ -13,11 +12,12 @@ if ( APPLE )
 endif( )
 
 set( INCLUDE_FILES
+     ifc.h
      fn.hpp
    )
 
-add_executable( dcal-rangless
-                dcal.cpp
+add_executable( ifc
+                ifc.cpp
                 ${INCLUDE_FILES}
               )
 
