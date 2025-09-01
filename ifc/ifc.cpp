@@ -8,6 +8,7 @@
 
 #define HAS_UNCAUGHT_EXCEPTIONS 1
 
+#include "ifc.h"
 #include "fn.hpp"
 
 /*
@@ -17,8 +18,8 @@
 [  Haskell ](https://github.com/BartoszMilewski/Calendar/blob/master/Main.hs)
 */
 
-namespace greg  = std::chrono;
-using date_t    = std::chrono::sys_days;
+namespace cal  = std::chrono;
+using date_t    = cal::sys_days;
 using dates_t   = std::vector< date_t >;
 
 static void MakeCalendar( const uint16_t year_, 
@@ -32,31 +33,31 @@ static void MakeCalendar( const uint16_t year_,
   const int yearLength = 4;
   std::cout << std::string( (lineLength - yearLength ) / 2, ' ' ) << year_ << std::endl;
 
-  fn::seq( [ year_, myDate = date_t{ greg::year{ year_ } / greg::January / 1 } ] ( ) mutable
+  fn::seq( [ year_, myDate = date_t{ cal::year{ year_ } / cal::January / 1 } ] ( ) mutable
   {
     auto ret = myDate;
-    myDate = myDate + greg::days{ 1 };
-    // std::cout << "Gen: " << greg::format( "%y-%m-%d", ret ) << std::endl;
-    return greg::year_month_day{ ret }.year( ) == greg::year{ year_ } ? ret : fn::end_seq();
+    myDate = myDate + cal::days{ 1 };
+    // std::cout << "Gen: " << cal::format( "%y-%m-%d", ret ) << std::endl;
+    return cal::year_month_day{ ret }.year( ) == cal::year{ year_ } ? ret : fn::end_seq();
   })
 
   % fn::group_adjacent_by( [ ] ( const date_t &d_ )
   {
-    greg::year_month_day date1 { ( greg::year_month_day{ d_ }.year( ) - greg::years( 1 ) ) / greg::December / greg::Sunday[ greg::last ] };
-    greg::year_month_day date2 { d_ };
-    auto d1 = greg::local_days( date1 );
-    auto d2 = greg::local_days( date2 );
-    int wn = std::chrono::duration_cast< greg::weeks >( d2 - d1 ).count( );
+    cal::year_month_day date1 { ( cal::year_month_day{ d_ }.year( ) - cal::years( 1 ) ) / cal::December / cal::Sunday[ cal::last ] };
+    cal::year_month_day date2 { d_ };
+    auto d1 = cal::local_days( date1 );
+    auto d2 = cal::local_days( date2 );
+    int wn = std::chrono::duration_cast< cal::weeks >( d2 - d1 ).count( );
     // std::cout << "Date: " << date2 << " Week: " << wn << std::endl; 
-    return std::make_pair( greg::year_month_day{ d_ }.month( ), wn );
+    return std::make_pair( cal::year_month_day{ d_ }.month( ), wn );
   })
 
     // format a line for a week, e.g. "       1  2  3  4  5"
-  % fn::transform( [ & ] ( dates_t wk_dates ) -> std::pair< greg::month, std::string >
+  % fn::transform( [ & ] ( dates_t wk_dates ) -> std::pair< cal::month, std::string >
   {
     auto first = wk_dates.front( );
-    auto firstDate = greg::year_month_day{ first };
-    auto weekDay = greg::weekday{ firstDate };
+    auto firstDate = cal::year_month_day{ first };
+    auto weekDay = cal::weekday{ firstDate };
     auto index = weekDay.c_encoding( );
     const auto left_pad_amt = size_t( 3 * index );
 #if 0
@@ -73,7 +74,7 @@ static void MakeCalendar( const uint16_t year_,
         + " " + std::format( "{0:%e}", d_ );
     } );
 
-    return { greg::year_month_day{ wk_dates.front( ) }.month( ), weekStr };
+    return { cal::year_month_day{ wk_dates.front( ) }.month( ), weekStr };
     })
 
   % fn::group_adjacent_by( fn::by::first{ } ) // by month
