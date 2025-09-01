@@ -26,10 +26,6 @@ The year has 13 months of:
 - December
 - (New Year's day between Saturday of December and Sunday of January.)
 
-Special Days:
-1. New Years day at last of December after December 28 and before Janurary 1.
-2. Leap day (if needed) after last day of June and before first day of Sol.
-3. The two special days are counted as day 29 of each month but are not on a
+The two special days are counted as day 29 of each month but are not on a
 weekeday. They are graphically shown as after Saturday.
-
 
