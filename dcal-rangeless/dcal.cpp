@@ -1,0 +1,155 @@
+#include <array>
+#include <chrono>
+#include <optional>
+#include <iomanip>
+#include <iostream>
+#include <utility>
+#include <vector>
+
+#define HAS_UNCAUGHT_EXCEPTIONS 1
+
+#include "fn.hpp"
+
+/*
+[        D ](https://wiki.dlang.org/Component_programming_with_ranges)
+[     Rust ](https://gist.github.com/DanielKeep/7c87e697d5810803d069)
+[ range-v3 ](https://github.com/ericniebler/range-v3/blob/master/example/calendar.cpp)
+[  Haskell ](https://github.com/BartoszMilewski/Calendar/blob/master/Main.hs)
+*/
+
+namespace greg  = std::chrono;
+using date_t    = std::chrono::sys_days;
+using dates_t   = std::vector< date_t >;
+
+static void MakeCalendar( const uint16_t year_, 
+                          const  uint8_t num_months_horizontally_, 
+                          std::ostream &ostr_ )
+{
+  namespace fn = rangeless::fn;
+  using fn::operators::operator%;
+
+  const int lineLength = 72;
+  const int yearLength = 4;
+  std::cout << std::string( (lineLength - yearLength ) / 2, ' ' ) << year_ << std::endl;
+
+  fn::seq( [ year_, myDate = date_t{ greg::year{ year_ } / greg::January / 1 } ] ( ) mutable
+  {
+    auto ret = myDate;
+    myDate = myDate + greg::days{ 1 };
+    // std::cout << "Gen: " << greg::format( "%y-%m-%d", ret ) << std::endl;
+    return greg::year_month_day{ ret }.year( ) == greg::year{ year_ } ? ret : fn::end_seq();
+  })
+
+  % fn::group_adjacent_by( [ ] ( const date_t &d_ )
+  {
+    greg::year_month_day date1 { ( greg::year_month_day{ d_ }.year( ) - greg::years( 1 ) ) / greg::December / greg::Sunday[ greg::last ] };
+    greg::year_month_day date2 { d_ };
+    auto d1 = greg::local_days( date1 );
+    auto d2 = greg::local_days( date2 );
+    int wn = std::chrono::duration_cast< greg::weeks >( d2 - d1 ).count( );
+    // std::cout << "Date: " << date2 << " Week: " << wn << std::endl; 
+    return std::make_pair( greg::year_month_day{ d_ }.month( ), wn );
+  })
+
+    // format a line for a week, e.g. "       1  2  3  4  5"
+  % fn::transform( [ & ] ( dates_t wk_dates ) -> std::pair< greg::month, std::string >
+  {
+    auto first = wk_dates.front( );
+    auto firstDate = greg::year_month_day{ first };
+    auto weekDay = greg::weekday{ firstDate };
+    auto index = weekDay.c_encoding( );
+    const auto left_pad_amt = size_t( 3 * index );
+#if 0
+    std::cout << "WeekDateFront: " << firstDate <<
+      ", Size: " << wk_dates.size( ) <<
+      ", WeekDay: " << index <<
+      ", LeftPad: " << left_pad_amt <<
+      std::endl;
+#endif
+    std::string weekStr = wk_dates % fn::foldl( std::string( left_pad_amt, ' ' ),
+    [ ]( std::string retWk_, const date_t &d_ )
+    {
+      return std::move( retWk_ )
+        + " " + std::format( "{0:%e}", d_ );
+    } );
+
+    return { greg::year_month_day{ wk_dates.front( ) }.month( ), weekStr };
+    })
+
+  % fn::group_adjacent_by( fn::by::first{ } ) // by month
+
+  % fn::in_groups_of( num_months_horizontally_ )
+
+  % fn::for_each( [ & ] ( const auto &group ) // group: vec< vec< (month, formatted-week-string) > >
+  {
+    for ( int row = -2; row < 6; row++ )
+    { // month-name + weekdays-header + up to 6 week-lines
+      for ( const auto &mo : group )
+      {
+        ostr_ << std::setiosflags( std::ios::left ) 
+              << std::setw( 25 )
+              << (   row == -2          ?  "        " + std::format( "{0:%b}", mo.front( ).first )
+           :         row == -1          ?  " Su Mo Tu We Th Fr Sa"
+           : size_t( row ) < mo.size( ) ?  mo[ row ].second // formatted week
+           :                               "                     " );
+      }
+
+      ostr_ << "\n";
+    }
+  });
+}
+
+int main( int argc_, char **argv_ )
+{
+  if ( argc_ != 2 )
+  {
+    std::cout << "Usage: " << argv_[ 0 ] << " YearNumber" << std::endl;
+    return 1;
+  }
+  else
+  {
+    int year = atoi( argv_[ 1 ] );
+    MakeCalendar( year, 3, std::cout );
+  }
+
+  return 0;
+}
+
+/*
+>>time g++ -O2 -I../include -std=c++14 -o calendar.cpp.o -c calendar.cpp
+real	0m2.777s
+user	0m2.484s
+sys	0m0.275s
+Output:
+         Jan                      Feb                      Mar
+ Mo Tu We Th Fr Sa Su     Mo Tu We Th Fr Sa Su     Mo Tu We Th Fr Sa Su
+           1  2  3  4                        1                        1
+  5  6  7  8  9 10 11      2  3  4  5  6  7  8      2  3  4  5  6  7  8
+ 12 13 14 15 16 17 18      9 10 11 12 13 14 15      9 10 11 12 13 14 15
+ 19 20 21 22 23 24 25     16 17 18 19 20 21 22     16 17 18 19 20 21 22
+ 26 27 28 29 30 31        23 24 25 26 27 28        23 24 25 26 27 28 29
+                                                   30 31
+         Apr                      May                      Jun
+ Mo Tu We Th Fr Sa Su     Mo Tu We Th Fr Sa Su     Mo Tu We Th Fr Sa Su
+        1  2  3  4  5                  1  2  3      1  2  3  4  5  6  7
+  6  7  8  9 10 11 12      4  5  6  7  8  9 10      8  9 10 11 12 13 14
+ 13 14 15 16 17 18 19     11 12 13 14 15 16 17     15 16 17 18 19 20 21
+ 20 21 22 23 24 25 26     18 19 20 21 22 23 24     22 23 24 25 26 27 28
+ 27 28 29 30              25 26 27 28 29 30 31     29 30
+         Jul                      Aug                      Sep
+ Mo Tu We Th Fr Sa Su     Mo Tu We Th Fr Sa Su     Mo Tu We Th Fr Sa Su
+        1  2  3  4  5                     1  2         1  2  3  4  5  6
+  6  7  8  9 10 11 12      3  4  5  6  7  8  9      7  8  9 10 11 12 13
+ 13 14 15 16 17 18 19     10 11 12 13 14 15 16     14 15 16 17 18 19 20
+ 20 21 22 23 24 25 26     17 18 19 20 21 22 23     21 22 23 24 25 26 27
+ 27 28 29 30 31           24 25 26 27 28 29 30     28 29 30
+                          31
+         Oct                      Nov                      Dec
+ Mo Tu We Th Fr Sa Su     Mo Tu We Th Fr Sa Su     Mo Tu We Th Fr Sa Su
+           1  2  3  4                        1         1  2  3  4  5  6
+  5  6  7  8  9 10 11      2  3  4  5  6  7  8      7  8  9 10 11 12 13
+ 12 13 14 15 16 17 18      9 10 11 12 13 14 15     14 15 16 17 18 19 20
+ 19 20 21 22 23 24 25     16 17 18 19 20 21 22     21 22 23 24 25 26 27
+ 26 27 28 29 30 31        23 24 25 26 27 28 29     28 29 30 31
+                          30
+*/
