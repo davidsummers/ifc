@@ -1154,7 +1154,7 @@ inline
 bool
 year::is_leap() const NOEXCEPT
 {
-    return false; // No leap years.
+    return y_ % 4 == 0 && (y_ % 100 != 0 || y_ % 400 == 0);;
 }
 
 CONSTCD11 inline year::operator int() const NOEXCEPT {return y_;}
