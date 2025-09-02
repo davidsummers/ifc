@@ -18,7 +18,14 @@
 [  Haskell ](https://github.com/BartoszMilewski/Calendar/blob/master/Main.hs)
 */
 
+#if 0
+std::string version( ) { return "std::chrono"; }
+namespace cal   = std::chrono;
+#else
+std::string version( ) { return "ifc"; }
 namespace cal   = ifc;
+#endif
+
 using date_t    = cal::sys_days;
 using dates_t   = std::vector< date_t >;
 
@@ -33,8 +40,10 @@ static void MakeCalendar( const uint16_t year_,
   const int yearLength = 4;
   std::cout << std::string( (lineLength - yearLength ) / 2, ' ' ) << year_ << std::endl;
 
-  fn::seq( [ year_, myDate = date_t{ cal::year{ year_ } / cal::January / 1 } ] ( ) mutable
+  fn::seq( [ year_, myDate = cal::sys_days{ cal::year{ year_ } / cal::January / 1 } ] ( ) mutable
   {
+    std::cout << "Date(epoch): " << myDate.time_since_epoch( ) << std::endl;
+    std::cout << "Date: " << myDate << std::endl;
     auto ret = myDate;
     myDate = myDate + cal::days{ 1 };
     // std::cout << "Gen: " << cal::format( "%y-%m-%d", ret ) << std::endl;
@@ -100,8 +109,30 @@ static void MakeCalendar( const uint16_t year_,
   });
 }
 
+void tests( )
+{
+  std::cout << "*** Tests Begin:" << std::endl;
+  auto day0 = std::chrono::year_month_day( std::chrono::year( 1970 ), std::chrono::month( 1 ), std::chrono::day( 1 ) );
+  std::cout << "Day 0 = " << day0 << std::endl;
+  auto convertDays = std::chrono::sys_days( day0 );
+  std::cout << "Convert Days = " << convertDays << std::endl;
+  std::cout << "Convert Days(epoch) = " << convertDays.time_since_epoch( ) << std::endl;
+  ifc::year_month_day ifcYmd = ifc::year_month_day( convertDays );
+  std::cout << "IFC YMD = " << ifcYmd << std::endl;
+  #if 0 // TODO
+  for ( auto day = { cal::year{ 1970 } / cal::January / 1 }; cal::sys_days( day ).time_since_epoch( ) != 500; ++day )
+  {
+    auto sd = cal::sys_days( day );
+  }
+  #endif
+  std::cout << "*** Tests End:" << std::endl;
+  std::cout << std::endl;
+}
+
 int main( int argc_, char **argv_ )
 {
+  std::cout << "Version: " << version( ) << std::endl;
+
   if ( argc_ != 2 )
   {
     std::cout << "Usage: " << argv_[ 0 ] << " YearNumber" << std::endl;
@@ -109,7 +140,9 @@ int main( int argc_, char **argv_ )
   }
   else
   {
+    tests( );
     int year = atoi( argv_[ 1 ] );
+    std::cout << "Starting at year " << year << std::endl;
     MakeCalendar( year, 3, std::cout );
   }
 

@@ -4,6 +4,7 @@
 #define HAS_UNCAUGHT_EXCEPTIONS 1
 #endif
 
+#include <cassert>
 #include <chrono>
 #include <format>
 
@@ -69,21 +70,34 @@
 namespace ifc
 {
 
+// Work around for a NVCC compiler bug which causes it to fail
+// to compile std::ratio_{multiply,divide} when used directly
+// in the std::chrono::duration template instantiations below
+namespace detail
+{
+    template <typename R1, typename R2>
+    using ratio_multiply = decltype(std::ratio_multiply<R1, R2>{});
+
+    template <typename R1, typename R2>
+    using ratio_divide = decltype(std::ratio_divide<R1, R2>{});
+}  // namespace detail
+
 // durations
 
-using days = std::chrono::days;
+using days = std::chrono::duration< int, detail::ratio_multiply< std::ratio< 24 >, std::chrono::hours::period > >;
 
-using weeks = std::chrono::weeks;
+using weeks = std::chrono::duration< int, std::ratio_multiply< std::ratio< 7 >, days::period >::type >;
 
-using years = std::chrono::duration
-    <int, std::ratio_multiply<std::ratio<365>, days::period>>;
+using years = std::chrono::years;
 
-using months = std::chrono::duration
-    <int, std::ratio_divide<years::period, std::ratio<13>>>;
+using months = std::chrono::duration< int, std::ratio_divide< years::period, std::ratio< 13 > > >;
 
 // time_point
 
-using sys_days   = std::chrono::sys_days;
+template < class Duration >
+using sys_time = std::chrono::time_point< std::chrono::system_clock, Duration >;
+
+using sys_days   = sys_time< days >;
 using local_days = std::chrono::local_days;
 
 // types
@@ -817,7 +831,7 @@ CONSTCD14 inline day day::operator--(int) NOEXCEPT {auto tmp(*this); --(*this); 
 CONSTCD14 inline day& day::operator+=(const days& d) NOEXCEPT {*this = *this + d; return *this;}
 CONSTCD14 inline day& day::operator-=(const days& d) NOEXCEPT {*this = *this - d; return *this;}
 CONSTCD11 inline day::operator unsigned() const NOEXCEPT {return d_;}
-CONSTCD11 inline bool day::ok() const NOEXCEPT {return 1 <= d_ && d_ <= 28;}
+CONSTCD11 inline bool day::ok() const NOEXCEPT {return 1 <= d_ && d_ <= 29;} // Some months (2) have 29 days.
 
 CONSTCD11
 inline
@@ -980,9 +994,9 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const day& d)
 // month
 
 CONSTCD11 inline month::month(unsigned m) NOEXCEPT : m_(static_cast<decltype(m_)>(m)) {}
-CONSTCD14 inline month& month::operator++() NOEXCEPT {if (++m_ == 13) m_ = 1; return *this;}
+CONSTCD14 inline month& month::operator++() NOEXCEPT {if (++m_ == 14) m_ = 1; return *this;} // 13 months
 CONSTCD14 inline month month::operator++(int) NOEXCEPT {auto tmp(*this); ++(*this); return tmp;}
-CONSTCD14 inline month& month::operator--() NOEXCEPT {if (--m_ == 0) m_ = 12; return *this;}
+CONSTCD14 inline month& month::operator--() NOEXCEPT {if (--m_ == 0) m_ = 13; return *this;} // 13 months.
 CONSTCD14 inline month month::operator--(int) NOEXCEPT {auto tmp(*this); --(*this); return tmp;}
 
 CONSTCD14
@@ -1004,7 +1018,7 @@ month::operator-=(const months& m) NOEXCEPT
 }
 
 CONSTCD11 inline month::operator unsigned() const NOEXCEPT {return m_;}
-CONSTCD11 inline bool month::ok() const NOEXCEPT {return 1 <= m_ && m_ <= 12;}
+CONSTCD11 inline bool month::ok() const NOEXCEPT {return 1 <= m_ && m_ <= 13;} // 13 months.
 
 CONSTCD11
 inline
@@ -1060,7 +1074,7 @@ months
 operator-(const month& x, const month& y) NOEXCEPT
 {
     auto const d = static_cast<unsigned>(x) - static_cast<unsigned>(y);
-    return months(d <= 11 ? d : d + 12);
+    return months(d <= 12 ? d : d + 13); // FIXME.  What is the being done here?
 }
 
 CONSTCD14
@@ -1069,8 +1083,8 @@ month
 operator+(const month& x, const months& y) NOEXCEPT
 {
     auto const mu = static_cast<long long>(static_cast<unsigned>(x)) - 1 + y.count();
-    auto const yr = (mu >= 0 ? mu : mu-11) / 12;
-    return month{static_cast<unsigned>(mu - yr * 12 + 1)};
+    auto const yr = (mu >= 0 ? mu : mu - 12) / 13;
+    return month{ static_cast<unsigned>( mu - yr * 13 + 1 ) }; // FIXME. What is being done here?
 }
 
 CONSTCD14
@@ -1115,21 +1129,24 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const month& m)
         os << "Jun";
         break;
     case 7:
-        os << "Jul";
+        os << "Sol";
         break;
     case 8:
+        os << "Jul";
+        break;
+    case 89:
         os << "Aug";
         break;
-    case 9:
+    case 10:
         os << "Sep";
         break;
-    case 10:
+    case 11:
         os << "Oct";
         break;
-    case 11:
+    case 12:
         os << "Nov";
         break;
-    case 12:
+    case 13:
         os << "Dec";
         break;
     default:
@@ -1690,8 +1707,8 @@ year_month
 operator+(const year_month& ym, const months& dm) NOEXCEPT
 {
     auto dmi = static_cast<int>(static_cast<unsigned>(ym.month())) - 1 + dm.count();
-    auto dy = (dmi >= 0 ? dmi : dmi-11) / 12;
-    dmi = dmi - dy * 12 + 1;
+    auto dy = (dmi >= 0 ? dmi : dmi - 12) / 13; // 13 months.
+    dmi = dmi - dy * 13 + 1; // 13 months.
     return (ym.year() + years(dy)) / month(static_cast<unsigned>(dmi));
 }
 
@@ -1770,8 +1787,8 @@ bool
 month_day::ok() const NOEXCEPT
 {
     CONSTDATA ifc::day d[] =
-        {28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d};
-    return m_.ok() && 1_d <= d_ && d_ <= d[static_cast<unsigned>(m_)-1];
+        { 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 29_d }; // December has 29 days (New Year day).
+    return m_.ok( ) && 1_d <= d_ && d_ <= d[ static_cast< unsigned >( m_ ) - 1 ];
 }
 
 CONSTCD11
@@ -2061,8 +2078,8 @@ day
 year_month_day_last::day() const NOEXCEPT
 {
     CONSTDATA ifc::day d[] =
-        {28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d};
-    return month() != feb || !y_.is_leap() ? d[static_cast<unsigned>(month())-1] : 28_d;
+        { 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 29_d };
+    return month() != jun || !y_.is_leap() ? d[ static_cast< unsigned >( month( ) ) - 1] : 28_d; // day of month, takes leap year into account.
 }
 
 CONSTCD14
@@ -2273,14 +2290,28 @@ year_month_day::to_days() const NOEXCEPT
              "This algorithm has not been ported to a 16 bit unsigned integer");
     static_assert(std::numeric_limits<int>::digits >= 20,
              "This algorithm has not been ported to a 16 bit signed integer");
-    auto const y = static_cast< int      >( y_ );
-    auto const m = static_cast< unsigned >( m_ );
-    auto const d = static_cast< unsigned >( d_ );
-    auto const era = y / 4;
-    auto const yoe = static_cast< unsigned >( y - era * 4 ); // [0,     3]
-    auto const doy = ( m - 1 ) * 28  + d - 1;                // [0,   336]
-    auto const doe = yoe * 336 + doy;                        // [0, 1'344]
-    return days{ era * 1344 + static_cast< int >( doe ) - ( 719468 + 59 ) }; // Shift from 0000-01-01 to 1970-01-01.
+    auto const yr = ifc::year( y_ );
+    auto const y = static_cast<int>(y_) - (m_ <= jun);
+    auto const m = static_cast<unsigned>(m_);
+    auto const d = static_cast<unsigned>(d_);
+    std::cout << std::endl;
+    std::cout << "to_days: Year: " << y_ << ", Month: " << m_ << ", Day: " << d_ << std::endl;
+    std::cout << "Converted Year: " << y << std::endl;
+    auto const era = (y >= 0 ? y : y-3) / 4;
+    std::cout << "Era: " << era << std::endl;
+    auto const yoe = static_cast<unsigned>(y - era * 4);       // [0, 3]
+    std::cout << "Year of Era: " << yoe << std::endl;
+    assert( yoe >= 0 && yoe <= 3 );
+    auto const doy = ( m - 1 ) * 28 + d + ( m > 6 && yr.is_leap( ) ? 1 : 0 );     // [0, 365]
+    std::cout << "Day of Year: " << doy << std::endl;
+    assert( doy >= 0 && doy <= 365 );
+    auto const doe = yoe * 365 + doy;                          // [0, 1460]
+    std::cout << "Day of Era: " << doe << std::endl;
+    assert( doe >= 0 && doe <= 1460 );
+    auto out = days{era * 1461 + static_cast<int>(doe) - 719178};
+    std::cout << "Out: " << out << std::endl;
+    std::cout << std::endl;
+    return out;
 }
 
 CONSTCD14
@@ -2383,13 +2414,37 @@ year_month_day::from_days(days dp) NOEXCEPT
              "This algorithm has not been ported to a 16 bit unsigned integer");
     static_assert(std::numeric_limits<int>::digits >= 20,
              "This algorithm has not been ported to a 16 bit signed integer");
-    auto const z = dp.count() + ( 719468 + 59 ); // Shift days from 1970-01-01 to 0000-03-01 to 0000-01-01.
-    auto const pos = z >= 0;
-    auto const y   = static_cast< days::rep >( ( pos ? z : z - 335 ) / 336 );
-    auto const doy = pos ? z - y * 336 : z + -y * 336;               // [1,     366]
-    auto const m = doy / 28 + 1;                                     // [1,      12]
-    auto const d = doy - ( ( m - 1 ) * 28 ) + 1;                     // [1,      28]
-    return year_month_day{ifc::year(y), ifc::month(m), ifc::day(d)};
+    std::cout << std::endl;
+    std::cout << "from_days: DP = " << dp.count( ) << std::endl;
+    auto const z = dp.count() + 719178;
+    std::cout << "z = " << z << std::endl;
+    auto const era = (z >= 0 ? z : z - 1460) / 1461;
+    std::cout << "Era = " << era << std::endl;
+    auto const doe = static_cast< unsigned >( z - era * 1461 );          // [0, 1460]
+    std::cout << "Day of Era: " << doe << std::endl;
+    assert( doe >= 0 && doe <= 1461 );
+    auto const yoe = (doe - doe / 1460) / 365 + 1;                       // [0, 3]
+    std::cout << "Year of Era: " << yoe << std::endl;
+    assert( yoe >= 0 && yoe <= 3 );
+    auto const y = static_cast<sys_days::rep>(yoe) + era * 4;
+    auto yr = ifc::year( y );
+    std::cout << "Year: " << y << ", Leap Year: " << yr.is_leap( ) << std::endl;
+    auto const doy = doe - 366 * ( yoe - 1 );                            // [0, 365]
+    std::cout << "Day of Year: " << doy << std::endl;
+    assert( doy >= 0 && doy <= 365 );
+    auto const m = static_cast< int >( doy / 28 ) + 1;                   // [1, 13]
+    std::cout << "Month: " << m << std::endl;
+    assert( m >= 1 && m <= 13 );
+    auto const d = doy - ( ( m - 1 ) * 28 ) + 1;                         // [1, 28]
+    std::cout << "Day: " << d << std::endl;
+    assert( d >= 1 && // Verify day is greater or equal 1.
+         ( ( m == 6 && yr.is_leap( ) && d <= 29 ) || // Verify June has <= 29 days during leap year.
+         ( ( m == 13 && d <= 29 ) ) || // Verify December has days <= 29.
+         ( d <= 28 ) ) ); // All others are months have days  <= 28.
+    auto out = year_month_day{ifc::year{y}, ifc::month(m), ifc::day(d)};
+    std::cout << "Out: " << out << std::endl;
+    std::cout << std::endl; 
+    return out;
 }
 
 CONSTCD14
