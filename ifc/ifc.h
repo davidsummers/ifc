@@ -1,11 +1,11 @@
-#ifndef DCAL_H
-#define DCAL_H
+#pragma once
 
 #if defined( WIN32 ) || defined( __linux__ )
 #define HAS_UNCAUGHT_EXCEPTIONS 1
 #endif
 
 #include <chrono>
+#include <format>
 
 // This implements the "Internional Fixed Calendar":
 //
@@ -3152,6 +3152,35 @@ operator/(const month_weekday_last& mwdl, int y) NOEXCEPT
     return year(y) / mwdl;
 }
 
+inline constexpr auto month_name( const ifc::month& m_ )
+{
+  switch ( static_cast< unsigned >( m_ ) )
+  {
+    case  1: return "January";
+    case  2: return "February";
+    case  3: return "March";
+    case  4: return "April";
+    case  5: return "May";
+    case  6: return "June";
+    case  7: return "Sol";
+    case  8: return "July";
+    case  9: return "August";
+    case 10: return "September";
+    case 11: return "October";
+    case 12: return "November";
+    case 13: return "December";
+    default: return "Unknown";
+  }
+}
+
 }  // namespace dcal
 
-#endif  // DCAL_H
+template <>
+struct std::formatter< ifc::month > : std::formatter< std::string >
+{
+    template < class FormatContext >
+    auto format( ifc::month month_, FormatContext& ctx_ ) const
+    {
+        return std::formatter< std::string >::format( ifc::month_name( month_ ), ctx_ );
+    }
+};
