@@ -123,23 +123,35 @@ void tests( )
   std::cout << "IFC YMD = " << ifcYmd << std::endl;
   cal::weekday weekday = cal::sys_days( ifcYmd ); 
   std::cout << "Weekday = " << weekday << std::endl;
-  
+
+  std::cout << std::endl;
+  std::cout << "Begin Loop" << std::endl;
+
   // Exercise the conversion to and from YMD <-> DAYS_SINCE_EPOCH.
   for ( cal::sys_days doe = cal::sys_days( cal::year_month_day( cal::year{ 1970 } / cal::January / 1 ) );
         doe.time_since_epoch( ).count( ) != 500;
         doe = doe + cal::days( 1 ) )
   {
-    cal::year_month_day convertedDay = doe;
+    cal::year_month_day ymd = cal::year_month_day( doe ); // Convert to year_month_day;
     auto weekday = cal::weekday( doe );
     // Calculate the week number of the month
-    unsigned dayNumber = static_cast< unsigned >( convertedDay.day( ) );
-    int weekNumber = ( static_cast< int >( dayNumber ) - 1 ) / 7 + 1;
-    std::cout << "Day: " << doe.time_since_epoch( ) << ", Week: " << weekNumber << ", Weekday: " << weekday << ", Day: " << doe << ", Converted: " << convertedDay << std::endl;
+    unsigned dayNumber = static_cast< unsigned >( ymd.day( ) );
+    int weekNumber = static_cast< int >( dayNumber - 1 ) / 7 + 1;
+    cal::sys_days convertedDay = cal::sys_days( ymd );
+    cal::year_month_day cymd = cal::year_month_day( convertedDay );
+    std::cout << "DOE: " << doe.time_since_epoch( )
+              << " Week: " << weekNumber
+              << ", Weekday: " << weekday
+              << ", Day: " << ymd
+              << ", Converted: " << convertedDay.time_since_epoch( ).count( ) 
+              << ", CYMD: " << cymd
+              << std::endl;
     std::stringstream ss1;
-    ss1 << doe;
+    ss1 << ymd;
     std::stringstream ss2;
-    ss2 << convertedDay;
-    assert( ss1.str( ) == ss2.str( ) );
+    ss2 << cymd;
+    assert( doe == convertedDay );
+    assert( ymd == cymd );
   }
 
   std::cout << "*** Tests End:" << std::endl;
