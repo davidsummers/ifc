@@ -2311,7 +2311,7 @@ year_month_day::to_days() const NOEXCEPT
     static_assert(std::numeric_limits<int>::digits >= 20,
              "This algorithm has not been ported to a 16 bit signed integer");
     auto const yr = ifc::year( y_ );
-    auto const y = static_cast<int>(y_) - (m_ <= jun); // Adjusted.
+    auto const y = static_cast<int>(y_) - 1; // Adjusted.
     auto const m = static_cast<unsigned>(m_);
     auto const d = static_cast<unsigned>(d_);
     LOG( std::endl );
