@@ -36,14 +36,15 @@ static void MakeCalendar( const uint16_t year_,
   namespace fn = rangeless::fn;
   using fn::operators::operator%;
 
+  const bool debug = false;
   const int lineLength = 72;
   const int yearLength = 4;
   std::cout << std::string( (lineLength - yearLength ) / 2, ' ' ) << year_ << std::endl;
 
   fn::seq( [ year_, myDate = cal::sys_days{ cal::year{ year_ } / cal::January / 1 } ] ( ) mutable
   {
-    std::cout << "Date(epoch): " << myDate.time_since_epoch( ) << std::endl;
-    std::cout << "Date: " << myDate << std::endl;
+    LOG( "Date(epoch): " << myDate.time_since_epoch( ) << std::endl );
+    LOG( "Date: " << myDate << std::endl );
     auto ret = myDate;
     myDate = myDate + cal::days{ 1 };
     // std::cout << "Gen: " << cal::format( "%y-%m-%d", ret ) << std::endl;
