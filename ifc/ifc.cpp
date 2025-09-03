@@ -125,17 +125,21 @@ void tests( )
   std::cout << "Weekday = " << weekday << std::endl;
   
   // Exercise the conversion to and from YMD <-> DAYS_SINCE_EPOCH.
-  for ( cal::sys_days day = cal::sys_days( cal::year_month_day( cal::year{ 1970 } / cal::January / 1 ) );
-        day.time_since_epoch( ).count( ) != 500;
-        day = day + cal::days( 1 ) )
+  for ( cal::sys_days doe = cal::sys_days( cal::year_month_day( cal::year{ 1970 } / cal::January / 1 ) );
+        doe.time_since_epoch( ).count( ) != 500;
+        doe = doe + cal::days( 1 ) )
   {
-    cal::year_month_day convertedDay = day;
-    auto weekday = cal::weekday( day );
+    cal::year_month_day convertedDay = doe;
+    auto weekday = cal::weekday( doe );
     // Calculate the week number of the month
     unsigned dayNumber = static_cast< unsigned >( convertedDay.day( ) );
     int weekNumber = ( static_cast< int >( dayNumber ) - 1 ) / 7 + 1;
-    std::cout << "Day: " << day.time_since_epoch( ) << ", Week: " << weekNumber << ", Weekday: " << weekday << ", Day: " << day << ", Converted: " << convertedDay << std::endl;
-    assert( day == convertedDay );
+    std::cout << "Day: " << doe.time_since_epoch( ) << ", Week: " << weekNumber << ", Weekday: " << weekday << ", Day: " << doe << ", Converted: " << convertedDay << std::endl;
+    std::stringstream ss1;
+    ss1 << doe;
+    std::stringstream ss2;
+    ss2 << convertedDay;
+    assert( ss1.str( ) == ss2.str( ) );
   }
 
   std::cout << "*** Tests End:" << std::endl;
