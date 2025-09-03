@@ -84,15 +84,31 @@ namespace detail
     using ratio_divide = decltype(std::ratio_divide<R1, R2>{});
 }  // namespace detail
 
+// constants
+
+const int daysToEpoch_1970_01_01 = 719178; // Days to Epoch 1970-01-01.
+
+const int daysIn4Years = 1461; // Number of days in 4 year era.
+
+const int daysPerYear = 365;
+
+const int daysPerMonth = 28;
+
+const int daysPerWeek = 7;
+
+const int hoursPerDay = 24;
+
+const int monthsPerYear = 13;
+
 // durations
 
-using days = std::chrono::duration< int, detail::ratio_multiply< std::ratio< 24 >, std::chrono::hours::period > >;
+using days = std::chrono::duration< int, detail::ratio_multiply< std::ratio< hoursPerDay >, std::chrono::hours::period > >;
 
-using weeks = std::chrono::duration< int, std::ratio_multiply< std::ratio< 7 >, days::period >::type >;
+using weeks = std::chrono::duration< int, std::ratio_multiply< std::ratio< daysPerWeek>, days::period >::type >;
 
 using years = std::chrono::years;
 
-using months = std::chrono::duration< int, std::ratio_divide< years::period, std::ratio< 13 > > >;
+using months = std::chrono::duration< int, std::ratio_divide< years::period, std::ratio< monthsPerYear> > >;
 
 // time_point
 
@@ -996,9 +1012,9 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const day& d)
 // month
 
 CONSTCD11 inline month::month(unsigned m) NOEXCEPT : m_(static_cast<decltype(m_)>(m)) {}
-CONSTCD14 inline month& month::operator++() NOEXCEPT {if (++m_ == 14) m_ = 1; return *this;} // 13 months
+CONSTCD14 inline month& month::operator++() NOEXCEPT {if (++m_ == ( monthsPerYear + 1) ) m_ = 1; return *this;}
 CONSTCD14 inline month month::operator++(int) NOEXCEPT {auto tmp(*this); ++(*this); return tmp;}
-CONSTCD14 inline month& month::operator--() NOEXCEPT {if (--m_ == 0) m_ = 13; return *this;} // 13 months.
+CONSTCD14 inline month& month::operator--() NOEXCEPT {if (--m_ == 0) m_ = monthsPerYear; return *this;} //
 CONSTCD14 inline month month::operator--(int) NOEXCEPT {auto tmp(*this); --(*this); return tmp;}
 
 CONSTCD14
@@ -1020,7 +1036,7 @@ month::operator-=(const months& m) NOEXCEPT
 }
 
 CONSTCD11 inline month::operator unsigned() const NOEXCEPT {return m_;}
-CONSTCD11 inline bool month::ok() const NOEXCEPT {return 1 <= m_ && m_ <= 13;} // 13 months.
+CONSTCD11 inline bool month::ok() const NOEXCEPT { return 1 <= m_ && m_ <= monthsPerYear; }
 
 CONSTCD11
 inline
@@ -1076,7 +1092,7 @@ months
 operator-(const month& x, const month& y) NOEXCEPT
 {
     auto const d = static_cast<unsigned>(x) - static_cast<unsigned>(y);
-    return months(d <= 12 ? d : d + 13); // FIXME.  What is the being done here?
+    return months(d <= ( monthsPerYear - 1 ) ? d : d + monthsPerYear);
 }
 
 CONSTCD14
@@ -1085,8 +1101,8 @@ month
 operator+(const month& x, const months& y) NOEXCEPT
 {
     auto const mu = static_cast<long long>(static_cast<unsigned>(x)) - 1 + y.count();
-    auto const yr = (mu >= 0 ? mu : mu - 12) / 13;
-    return month{ static_cast<unsigned>( mu - yr * 13 + 1 ) }; // FIXME. What is being done here?
+    auto const yr = (mu >= 0 ? mu : mu - (monthsPerYear - 1)) / monthsPerYear;
+    return month{ static_cast<unsigned>( mu - yr * monthsPerYear + 1 ) };
 }
 
 CONSTCD14
@@ -1710,8 +1726,8 @@ year_month
 operator+(const year_month& ym, const months& dm) NOEXCEPT
 {
     auto dmi = static_cast<int>(static_cast<unsigned>(ym.month())) - 1 + dm.count();
-    auto dy = (dmi >= 0 ? dmi : dmi - 12) / 13; // 13 months.
-    dmi = dmi - dy * 13 + 1; // 13 months.
+    auto dy = (dmi >= 0 ? dmi : dmi - (monthsPerYear - 1)) / monthsPerYear;
+    dmi = dmi - dy * monthsPerYear + 1;
     return (ym.year() + years(dy)) / month(static_cast<unsigned>(dmi));
 }
 
@@ -2306,13 +2322,13 @@ year_month_day::to_days() const NOEXCEPT
     auto const yoe = static_cast<unsigned>(y - era * 4);       // [0, 3]
     LOG( "Year of Era: " << yoe << std::endl );
     assert( yoe >= 0 && yoe <= 3 );
-    auto const doy = ( m - 1 ) * 28 + d + ( m > 6 && yr.is_leap( ) ? 1 : 0 );     // [0, 365]
+    auto const doy = ( m - 1 ) * daysPerMonth + d + ( m > 6 && yr.is_leap( ) ? 1 : 0 );     // [0, 365]
     LOG( "Day of Year (1 based): " << doy + 1 << ", Actually (0 based): " << doy << std::endl );
-    assert( doy >= 0 && doy <= 365 );
-    auto const doe = yoe * 365 + doy;                          // [0, 1460]
+    assert( doy >= 0 && doy <= ( daysPerYear + 1 ) );
+    auto const doe = yoe * daysPerYear + doy;                          // [0, 1460]
     LOG( "Day of Era: " << doe << std::endl );
-    assert( doe >= 0 && doe <= 1460 );
-    auto out = days{era * 1461 + static_cast<int>(doe) - 719178};
+    assert( doe >= 0 && doe < daysIn4Years );
+    auto out = days{era * daysIn4Years + static_cast<int>(doe) - daysToEpoch_1970_01_01};
     LOG( "Out: " << out << std::endl );
     LOG( std::endl );
     return out;
@@ -2421,26 +2437,26 @@ year_month_day::from_days(days dp) NOEXCEPT
              "This algorithm has not been ported to a 16 bit signed integer");
     LOG( std::endl );
     LOG( "from_days: DP = " << dp.count( ) << std::endl );
-    auto const z = dp.count() + 719178; // Day 0 = 1970-01-01.
+    auto const z = dp.count() + daysToEpoch_1970_01_01; // Day 0 = 1970-01-01.
     LOG( "z = " << z << std::endl; )
-    auto const era = ( z >= 0 ? z : z - 1460 ) / 1461; // 1461 = number of days in 4 years (3 * 365 + 366).
+    auto const era = ( z >= 0 ? z : z - (daysIn4Years - 1) ) / daysIn4Years; // 1461 = number of days in 4 years (3 * 365 + 366).
     LOG( "Era = " << era << std::endl );
     auto const doe = static_cast< unsigned >( z - era * 1461 );          // [0, 1460]
     LOG( "Day of Era: " << doe << std::endl );
     assert( doe >= 0 && doe <= 1460 );
-    auto const yoe = (doe - ( doe / 1461 ) ) / 365 + 1;                       // [0, 3]
+    auto const yoe = (doe - ( doe / daysIn4Years ) ) / daysPerYear + 1;                       // [0, 3]
     LOG( "Year of Era: " << yoe << std::endl );
     assert( yoe >= 0 && yoe <= 3 );
     auto const y = static_cast<sys_days::rep>(yoe) + era * 4;
-    auto const doy = doe - ( 366 * ( yoe - 1 ) );                            // [0, 365]
+    auto const doy = doe - ( (daysPerYear + 1) * ( yoe - 1 ) );                            // [0, 365]
     auto const doya = doy == 4294967294 ? 364 : doy == 4294967295 ? 365 : doy;
     LOG( "Day of Year (1 based): " << doya + 1 << ", Actually (0 based): " << doya << std::endl );
     assert( doya >= 0 && doya <= 365 );
-    auto const m = static_cast< int >( doya / 28 ) + 1;                   // [1, 13]
-    auto const ma = m == 14 ? 13 : m; // Adjust month for last day of year where it is 14.
+    auto const m = static_cast< int >( doya / daysPerMonth ) + 1;                   // [1, 13]
+    auto const ma = m == ( monthsPerYear + 1 ) ? monthsPerYear : m; // Adjust month for last day of year where it is 14.
     LOG( "Month: " << ma << std::endl );
-    assert( ma >= 1 && ma <= 13 );
-    auto const d = doya - ( ( ma - 1 ) * 28 ) + 1;                         // [1, 28]
+    assert( ma >= 1 && ma <= monthsPerYear );
+    auto const d = doya - ( ( ma - 1 ) * daysPerMonth ) + 1;                         // [1, 28]
     auto const da = d >= 30 ? d - 29 : d; // Adjust and wrap day if it goes over 30.
     LOG( "Day: " << da << std::endl );
     auto const ya = m == 14 ? y - 1 : y; // Adjust year for last day of year.
@@ -2448,8 +2464,8 @@ year_month_day::from_days(days dp) NOEXCEPT
     LOG( "Year: " << ya << ", Leap Year: " << yr.is_leap( ) << std::endl );
     assert( da >= 1 && // Verify day is greater or equal 1.
          ( ( ma == 6 && yr.is_leap( ) && da <= 29 ) || // Verify June has <= 29 days during leap year.
-         ( ( ma == 13 && d <= 29 ) ) || // Verify December has days <= 29.
-         ( da <= 28 ) ) ); // All others are months have days  <= 28.
+         ( ( ma == monthsPerYear && d <= 29 ) ) || // Verify December has days <= 29.
+         ( da <= daysPerMonth ) ) ); // All others are months have days  <= 28.
     auto out = year_month_day{ifc::year{ya}, ifc::month(ma), ifc::day(da)};
     LOG( "Out: " << out << std::endl );
     LOG( std::endl ); 
