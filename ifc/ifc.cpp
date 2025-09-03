@@ -141,10 +141,10 @@ void tests( )
     cal::year_month_day cymd = cal::year_month_day( convertedDay );
     std::cout << "DOE: " << doe.time_since_epoch( )
               << " Week: " << weekNumber
-              << ", Weekday: " << weekday
-              << ", Day: " << ymd
-              << ", Converted: " << convertedDay.time_since_epoch( ).count( ) 
-              << ", CYMD: " << cymd
+              << " Weekday: " << weekday
+              << " Day: " << ymd
+              << " Converted: " << convertedDay.time_since_epoch( ).count( ) 
+              << " CYMD: " << cymd
               << std::endl;
     std::stringstream ss1;
     ss1 << ymd;
