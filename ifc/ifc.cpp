@@ -1,4 +1,5 @@
 #include <array>
+#include <cassert>
 #include <chrono>
 #include <optional>
 #include <iomanip>
@@ -37,7 +38,7 @@ static void MakeCalendar( const uint16_t year_,
   using fn::operators::operator%;
 
   const bool debug = false;
-  const int lineLength = 72;
+  const int lineLength = 78;
   const int yearLength = 4;
   std::cout << std::string( (lineLength - yearLength ) / 2, ' ' ) << year_ << std::endl;
 
@@ -122,12 +123,21 @@ void tests( )
   std::cout << "IFC YMD = " << ifcYmd << std::endl;
   cal::weekday weekday = cal::sys_days( ifcYmd ); 
   std::cout << "Weekday = " << weekday << std::endl;
-  #if 0 // TODO
-  for ( auto day = { cal::year{ 1970 } / cal::January / 1 }; cal::sys_days( day ).time_since_epoch( ) != 500; ++day )
+  
+  // Exercise the conversion to and from YMD <-> DAYS_SINCE_EPOCH.
+  for ( cal::sys_days day = cal::sys_days( cal::year_month_day( cal::year{ 1970 } / cal::January / 1 ) );
+        day.time_since_epoch( ).count( ) != 500;
+        day = day + cal::days( 1 ) )
   {
-    auto sd = cal::sys_days( day );
+    cal::year_month_day convertedDay = day;
+    auto weekday = cal::weekday( day );
+    // Calculate the week number of the month
+    unsigned dayNumber = static_cast< unsigned >( convertedDay.day( ) );
+    int weekNumber = ( static_cast< int >( dayNumber ) - 1 ) / 7 + 1;
+    std::cout << "Day: " << day.time_since_epoch( ) << ", Week: " << weekNumber << ", Weekday: " << weekday << ", Day: " << day << ", Converted: " << convertedDay << std::endl;
+    assert( day == convertedDay );
   }
-  #endif
+
   std::cout << "*** Tests End:" << std::endl;
   std::cout << std::endl;
 }
@@ -145,7 +155,6 @@ int main( int argc_, char **argv_ )
   {
     tests( );
     int year = atoi( argv_[ 1 ] );
-    std::cout << "Starting at year " << year << std::endl;
     MakeCalendar( year, 3, std::cout );
   }
 
