@@ -2305,7 +2305,7 @@ inline
 days
 year_month_day::to_days() const NOEXCEPT
 {
-    const bool debug = true;
+    const bool debug = false;
     static_assert(std::numeric_limits<unsigned>::digits >= 18,
              "This algorithm has not been ported to a 16 bit unsigned integer");
     static_assert(std::numeric_limits<int>::digits >= 20,
@@ -2430,7 +2430,7 @@ inline
 year_month_day
 year_month_day::from_days(days dp) NOEXCEPT
 {
-    const bool debug = true;
+    const bool debug = false;
     static_assert(std::numeric_limits<unsigned>::digits >= 18,
              "This algorithm has not been ported to a 16 bit unsigned integer");
     static_assert(std::numeric_limits<int>::digits >= 20,
