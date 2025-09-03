@@ -111,27 +111,14 @@ static void MakeCalendar( const uint16_t year_,
   });
 }
 
-void tests( )
+void DateLoop( bool debug, int delta_ )
 {
-  bool debug = false;
-  LOG( "*** Tests Begin:" << std::endl );
-  auto day0 = std::chrono::year_month_day( std::chrono::year( 1970 ), std::chrono::month( 1 ), std::chrono::day( 1 ) );
-  LOG( "Day 0 = " << day0 << std::endl );
-  auto convertDays = std::chrono::sys_days( day0 );
-  LOG( "Convert Days = " << convertDays << std::endl );
-  LOG( "Convert Days(epoch) = " << convertDays.time_since_epoch( ) << std::endl );
-  ifc::year_month_day ifcYmd = ifc::year_month_day( convertDays );
-  LOG( "IFC YMD = " << ifcYmd << std::endl );
-  cal::weekday weekday = cal::sys_days( ifcYmd ); 
-  LOG( "Weekday = " << weekday << std::endl );
- 
-  LOG( std::endl );
-  LOG( "Begin Loop" << std::endl );
+  LOG( "DateLoop Delta: " << delta_ << std::endl );
 
   // Exercise the conversion to and from YMD <-> DAYS_SINCE_EPOCH.
-  for ( cal::sys_days doe = cal::sys_days( cal::year_month_day( cal::year{ 1970 } / cal::January / 1 ) );
+  for ( cal::sys_days doe; // = cal::sys_days( cal::year_month_day( cal::year{ 1968 } / 12 / 29 ) );
         doe.time_since_epoch( ).count( ) != 500;
-        doe = doe + cal::days( 1 ) )
+        doe = doe + cal::days( delta_ ) )
   {
     cal::year_month_day ymd = cal::year_month_day( doe ); // Convert to year_month_day;
     auto weekday = cal::weekday( doe );
@@ -154,7 +141,28 @@ void tests( )
     assert( doe == convertedDay );
     assert( ymd == cymd );
   }
+}
 
+void tests( )
+{
+  bool debug = true;
+  LOG( "*** Tests Begin:" << std::endl );
+  auto day0 = std::chrono::year_month_day( std::chrono::year( 1970 ), std::chrono::month( 1 ), std::chrono::day( 1 ) );
+  LOG( "Day 0 = " << day0 << std::endl );
+  auto convertDays = std::chrono::sys_days( day0 );
+  LOG( "Convert Days = " << convertDays << std::endl );
+  LOG( "Convert Days(epoch) = " << convertDays.time_since_epoch( ) << std::endl );
+  ifc::year_month_day ifcYmd = ifc::year_month_day( convertDays );
+  LOG( "IFC YMD = " << ifcYmd << std::endl );
+  cal::weekday weekday = cal::sys_days( ifcYmd ); 
+  LOG( "Weekday = " << weekday << std::endl );
+ 
+  LOG( std::endl );
+  LOG( "Begin Loop" << std::endl );
+
+  DateLoop( debug,  1 ); // Forward
+  DateLoop( debug, -1 ); // Backwards
+  
   LOG( "*** Tests End:" << std::endl );
   LOG( std::endl );
 }
