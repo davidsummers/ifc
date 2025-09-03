@@ -2441,15 +2441,15 @@ year_month_day::from_days(days dp) NOEXCEPT
     LOG( "z = " << z << std::endl; )
     auto const era = ( z >= 0 ? z : z - (daysIn4Years - 1) ) / daysIn4Years; // Adjust if negative input.
     LOG( "Era = " << era << std::endl );
-    auto const doe = static_cast< unsigned >( z - era * daysIn4Years );          // [0, 1460]
+    auto const doe = static_cast< unsigned >( z - era * daysIn4Years ); // 0-based [0, 1460]
     LOG( "Day of Era: " << doe << std::endl );
     assert( doe >= 0 && doe <= ( daysIn4Years - 1 ) ); // 0-based.
-    auto const yoe = (doe - ( doe / daysIn4Years ) ) / daysPerYear + 1;                       // [0, 3]
+    auto const yoe = (doe - ( doe / daysIn4Years ) ) / daysPerYear + 1; // 0-based [0, 3]
     LOG( "Year of Era: " << yoe << std::endl );
     assert( yoe >= 0 && yoe <= 3 );
     auto const y = static_cast<sys_days::rep>(yoe) + era * 4;
-    auto const doy = doe - ( (daysPerYear + 1) * ( yoe - 1 ) );                            // [0, 365]
-    auto const doya = doy == 4294967294 ? 364 : doy == 4294967295 ? 365 : doy;
+    auto const doy = doe - ( (daysPerYear + 0) * ( yoe - 1 ) ) - 1; // 0-based [0, 365]
+    auto const doya = doy == 4294967295 ? 364 : doy;
     LOG( "Day of Year: " << doy << ", Adjusted (0 based): " << doya << ", Adjusted (1 based): " << doya + 1 << std::endl );
     assert( doya >= 0 && doya <= 365 ); // Up to 366 days [0, 365] (0 based).
     auto const m = static_cast< int >( doya / daysPerMonth ) + 1;                   // [1, 13]
