@@ -2453,13 +2453,13 @@ year_month_day::from_days(days dp) NOEXCEPT
     LOG( "Day of Year (1 based): " << doya + 1 << ", Actually (0 based): " << doya << std::endl );
     assert( doya >= 0 && doya <= 365 );
     auto const m = static_cast< int >( doya / daysPerMonth ) + 1;                   // [1, 13]
-    auto const ma = m == ( monthsPerYear + 1 ) ? monthsPerYear : m; // Adjust month for last day of year where it is 14.
+    auto const ma = m == ( monthsPerYear + 1 ) && doya == 365 ? 1 : m == ( monthsPerYear + 1 ) ? monthsPerYear : m; // Adjust month for last day of year where it is 14.
     LOG( "Month: " << m << ", Month Adjusted: " << ma << std::endl );
     assert( ma >= 1 && ma <= monthsPerYear );
     auto const d = doya - ( ( ma - 1 ) * daysPerMonth ) + 1;                         // [1, 28]
-    auto const da = d >= 30 ? d - 29 : d; // Adjust and wrap day if it goes over 30.
+    auto const da = d >= 366 ? 1 : d >= 30 ? d - 29 : d; // Adjust and wrap day if it goes over 30.
     LOG( "Day: " << d << ", Day Adjusted: " << da << std::endl );
-    auto const ya = d == 29 && m == 14 ? y - 1 : d == 30 && m == 14 ? y + 1 : y; // Adjust year for last day of year.
+    auto const ya = d == 29 && m == 14 ? y - 1 : y; // Adjust year for last day of year.
     auto yr = ifc::year( ya );
     LOG( "Year: " << y << ", Leap Year: " << yr.is_leap( ) << ", Year Adjusted: " << ya << std::endl );
     assert( da >= 1 && // Verify day is greater or equal 1.
