@@ -120,6 +120,8 @@ void tests( )
   std::cout << "Convert Days(epoch) = " << convertDays.time_since_epoch( ) << std::endl;
   ifc::year_month_day ifcYmd = ifc::year_month_day( convertDays );
   std::cout << "IFC YMD = " << ifcYmd << std::endl;
+  cal::weekday weekday = cal::sys_days( ifcYmd ); 
+  std::cout << "Weekday = " << weekday << std::endl;
   #if 0 // TODO
   for ( auto day = { cal::year{ 1970 } / cal::January / 1 }; cal::sys_days( day ).time_since_epoch( ) != 500; ++day )
   {
