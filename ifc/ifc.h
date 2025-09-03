@@ -67,6 +67,8 @@
 #  define NOEXCEPT noexcept
 #endif
 
+#define LOG( x ) { if ( debug ) { std::cout << x; } }
+
 namespace ifc
 {
 
@@ -2286,6 +2288,7 @@ inline
 days
 year_month_day::to_days() const NOEXCEPT
 {
+    const bool debug = false;
     static_assert(std::numeric_limits<unsigned>::digits >= 18,
              "This algorithm has not been ported to a 16 bit unsigned integer");
     static_assert(std::numeric_limits<int>::digits >= 20,
@@ -2294,23 +2297,23 @@ year_month_day::to_days() const NOEXCEPT
     auto const y = static_cast<int>(y_) - (m_ <= jun);
     auto const m = static_cast<unsigned>(m_);
     auto const d = static_cast<unsigned>(d_);
-    std::cout << std::endl;
-    std::cout << "to_days: Year: " << y_ << ", Month: " << m_ << ", Day: " << d_ << std::endl;
-    std::cout << "Converted Year: " << y << std::endl;
+    LOG( std::endl );
+    LOG( "to_days: Year: " << y_ << ", Month: " << m_ << ", Day: " << d_ << std::endl );
+    LOG( "Converted Year: " << y << std::endl );
     auto const era = (y >= 0 ? y : y-3) / 4;
-    std::cout << "Era: " << era << std::endl;
+    LOG( "Era: " << era << std::endl );
     auto const yoe = static_cast<unsigned>(y - era * 4);       // [0, 3]
-    std::cout << "Year of Era: " << yoe << std::endl;
+    LOG( "Year of Era: " << yoe << std::endl );
     assert( yoe >= 0 && yoe <= 3 );
     auto const doy = ( m - 1 ) * 28 + d + ( m > 6 && yr.is_leap( ) ? 1 : 0 );     // [0, 365]
-    std::cout << "Day of Year: " << doy << std::endl;
+    LOG( "Day of Year (1 based): " << doy + 1 << ", Actually (0 based): " << doy << std::endl );
     assert( doy >= 0 && doy <= 365 );
     auto const doe = yoe * 365 + doy;                          // [0, 1460]
-    std::cout << "Day of Era: " << doe << std::endl;
+    LOG( "Day of Era: " << doe << std::endl );
     assert( doe >= 0 && doe <= 1460 );
     auto out = days{era * 1461 + static_cast<int>(doe) - 719178};
-    std::cout << "Out: " << out << std::endl;
-    std::cout << std::endl;
+    LOG( "Out: " << out << std::endl );
+    LOG( std::endl );
     return out;
 }
 
@@ -2410,40 +2413,45 @@ inline
 year_month_day
 year_month_day::from_days(days dp) NOEXCEPT
 {
+    const bool debug = false;
     static_assert(std::numeric_limits<unsigned>::digits >= 18,
              "This algorithm has not been ported to a 16 bit unsigned integer");
     static_assert(std::numeric_limits<int>::digits >= 20,
              "This algorithm has not been ported to a 16 bit signed integer");
-    std::cout << std::endl;
-    std::cout << "from_days: DP = " << dp.count( ) << std::endl;
-    auto const z = dp.count() + 719178;
-    std::cout << "z = " << z << std::endl;
-    auto const era = (z >= 0 ? z : z - 1460) / 1461;
-    std::cout << "Era = " << era << std::endl;
+    LOG( std::endl );
+    LOG( "from_days: DP = " << dp.count( ) << std::endl );
+    auto const z = dp.count() + 719178; // Day 0 = 1970-01-01.
+    LOG( "z = " << z << std::endl; )
+    auto const era = ( z >= 0 ? z : z - 1460 ) / 1461; // 1461 = number of days in 4 years (3 * 365 + 366).
+    LOG( "Era = " << era << std::endl );
     auto const doe = static_cast< unsigned >( z - era * 1461 );          // [0, 1460]
-    std::cout << "Day of Era: " << doe << std::endl;
-    assert( doe >= 0 && doe <= 1461 );
-    auto const yoe = (doe - doe / 1460) / 365 + 1;                       // [0, 3]
-    std::cout << "Year of Era: " << yoe << std::endl;
+    LOG( "Day of Era: " << doe << std::endl );
+    assert( doe >= 0 && doe <= 1460 );
+    auto const yoe = (doe - ( doe / 1461 ) ) / 365 + 1;                       // [0, 3]
+    LOG( "Year of Era: " << yoe << std::endl );
     assert( yoe >= 0 && yoe <= 3 );
     auto const y = static_cast<sys_days::rep>(yoe) + era * 4;
-    auto yr = ifc::year( y );
-    std::cout << "Year: " << y << ", Leap Year: " << yr.is_leap( ) << std::endl;
-    auto const doy = doe - 366 * ( yoe - 1 );                            // [0, 365]
-    std::cout << "Day of Year: " << doy << std::endl;
-    assert( doy >= 0 && doy <= 365 );
-    auto const m = static_cast< int >( doy / 28 ) + 1;                   // [1, 13]
-    std::cout << "Month: " << m << std::endl;
-    assert( m >= 1 && m <= 13 );
-    auto const d = doy - ( ( m - 1 ) * 28 ) + 1;                         // [1, 28]
-    std::cout << "Day: " << d << std::endl;
-    assert( d >= 1 && // Verify day is greater or equal 1.
-         ( ( m == 6 && yr.is_leap( ) && d <= 29 ) || // Verify June has <= 29 days during leap year.
-         ( ( m == 13 && d <= 29 ) ) || // Verify December has days <= 29.
-         ( d <= 28 ) ) ); // All others are months have days  <= 28.
-    auto out = year_month_day{ifc::year{y}, ifc::month(m), ifc::day(d)};
-    std::cout << "Out: " << out << std::endl;
-    std::cout << std::endl; 
+    auto const doy = doe - ( 366 * ( yoe - 1 ) );                            // [0, 365]
+    auto const doya = doy == 4294967294 ? 364 : doy == 4294967295 ? 365 : doy;
+    LOG( "Day of Year (1 based): " << doya + 1 << ", Actually (0 based): " << doya << std::endl );
+    assert( doya >= 0 && doya <= 365 );
+    auto const m = static_cast< int >( doya / 28 ) + 1;                   // [1, 13]
+    auto const ma = m == 14 ? 13 : m; // Adjust month for last day of year where it is 14.
+    LOG( "Month: " << ma << std::endl );
+    assert( ma >= 1 && ma <= 13 );
+    auto const d = doya - ( ( ma - 1 ) * 28 ) + 1;                         // [1, 28]
+    auto const da = d >= 30 ? d - 29 : d; // Adjust and wrap day if it goes over 30.
+    LOG( "Day: " << da << std::endl );
+    auto const ya = m == 14 ? y - 1 : y; // Adjust year for last day of year.
+    auto yr = ifc::year( ya );
+    LOG( "Year: " << ya << ", Leap Year: " << yr.is_leap( ) << std::endl );
+    assert( da >= 1 && // Verify day is greater or equal 1.
+         ( ( ma == 6 && yr.is_leap( ) && da <= 29 ) || // Verify June has <= 29 days during leap year.
+         ( ( ma == 13 && d <= 29 ) ) || // Verify December has days <= 29.
+         ( da <= 28 ) ) ); // All others are months have days  <= 28.
+    auto out = year_month_day{ifc::year{ya}, ifc::month(ma), ifc::day(da)};
+    LOG( "Out: " << out << std::endl );
+    LOG( std::endl ); 
     return out;
 }
 
