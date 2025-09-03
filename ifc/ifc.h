@@ -2439,7 +2439,7 @@ year_month_day::from_days(days dp) NOEXCEPT
     LOG( "from_days: DP = " << dp.count( ) << std::endl );
     auto const z = dp.count() + daysToEpoch_1970_01_01; // Day 0 = 1970-01-01.
     LOG( "z = " << z << std::endl; )
-    auto const era = ( z >= 0 ? z : z - (daysIn4Years - 1) ) / daysIn4Years; // 1461 = number of days in 4 years (3 * 365 + 366).
+    auto const era = ( z >= 0 ? z : z - (daysIn4Years - 1) ) / daysIn4Years; // Adjust if negative input.
     LOG( "Era = " << era << std::endl );
     auto const doe = static_cast< unsigned >( z - era * 1461 );          // [0, 1460]
     LOG( "Day of Era: " << doe << std::endl );
@@ -2454,15 +2454,14 @@ year_month_day::from_days(days dp) NOEXCEPT
     assert( doya >= 0 && doya <= 365 );
     auto const m = static_cast< int >( doya / daysPerMonth ) + 1;                   // [1, 13]
     auto const ma = m == ( monthsPerYear + 1 ) ? monthsPerYear : m; // Adjust month for last day of year where it is 14.
-    LOG( "Month: " << ma << std::endl );
+    LOG( "Month: " << m << ", Month Adjusted: " << ma << std::endl );
     assert( ma >= 1 && ma <= monthsPerYear );
     auto const d = doya - ( ( ma - 1 ) * daysPerMonth ) + 1;                         // [1, 28]
-    LOG( "Day: " << d << std::endl );
     auto const da = d >= 30 ? d - 29 : d; // Adjust and wrap day if it goes over 30.
-    LOG( "Day(Adjusted): " << da << std::endl );
-    auto const ya = m == 14 ? y - 1 : y; // Adjust year for last day of year.
+    LOG( "Day: " << d << ", Day Adjusted: " << da << std::endl );
+    auto const ya = d == 29 && m == 14 ? y - 1 : d == 30 && m == 14 ? y + 1 : y; // Adjust year for last day of year.
     auto yr = ifc::year( ya );
-    LOG( "Year: " << ya << ", Leap Year: " << yr.is_leap( ) << std::endl );
+    LOG( "Year: " << y << ", Leap Year: " << yr.is_leap( ) << ", Year Adjusted: " << ya << std::endl );
     assert( da >= 1 && // Verify day is greater or equal 1.
          ( ( ma == 6 && yr.is_leap( ) && da <= 29 ) || // Verify June has <= 29 days during leap year.
          ( ( ma == monthsPerYear && d <= 29 ) ) || // Verify December has days <= 29.
