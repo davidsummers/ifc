@@ -2305,17 +2305,17 @@ inline
 days
 year_month_day::to_days() const NOEXCEPT
 {
-    const bool debug = false;
+    const bool debug = true;
     static_assert(std::numeric_limits<unsigned>::digits >= 18,
              "This algorithm has not been ported to a 16 bit unsigned integer");
     static_assert(std::numeric_limits<int>::digits >= 20,
              "This algorithm has not been ported to a 16 bit signed integer");
     auto const yr = ifc::year( y_ );
-    auto const y = static_cast<int>(y_) - (m_ <= jun);
+    auto const y = static_cast<int>(y_) - (m_ <= jun); // Adjusted.
     auto const m = static_cast<unsigned>(m_);
     auto const d = static_cast<unsigned>(d_);
     LOG( std::endl );
-    LOG( "to_days: Year: " << y_ << ", Month: " << m_ << ", Day: " << d_ << std::endl );
+    LOG( "to_days: " << y_ << "-" << m << "-" << d_ << std::endl );
     LOG( "Converted Year: " << y << std::endl );
     auto const era = (y >= 0 ? y : y-3) / 4;
     LOG( "Era: " << era << std::endl );
@@ -2430,7 +2430,7 @@ inline
 year_month_day
 year_month_day::from_days(days dp) NOEXCEPT
 {
-    const bool debug = false;
+    const bool debug = true;
     static_assert(std::numeric_limits<unsigned>::digits >= 18,
              "This algorithm has not been ported to a 16 bit unsigned integer");
     static_assert(std::numeric_limits<int>::digits >= 20,
@@ -2457,8 +2457,9 @@ year_month_day::from_days(days dp) NOEXCEPT
     LOG( "Month: " << ma << std::endl );
     assert( ma >= 1 && ma <= monthsPerYear );
     auto const d = doya - ( ( ma - 1 ) * daysPerMonth ) + 1;                         // [1, 28]
+    LOG( "Day: " << d << std::endl );
     auto const da = d >= 30 ? d - 29 : d; // Adjust and wrap day if it goes over 30.
-    LOG( "Day: " << da << std::endl );
+    LOG( "Day(Adjusted): " << da << std::endl );
     auto const ya = m == 14 ? y - 1 : y; // Adjust year for last day of year.
     auto yr = ifc::year( ya );
     LOG( "Year: " << ya << ", Leap Year: " << yr.is_leap( ) << std::endl );
@@ -2468,7 +2469,7 @@ year_month_day::from_days(days dp) NOEXCEPT
          ( da <= daysPerMonth ) ) ); // All others are months have days  <= 28.
     auto out = year_month_day{ifc::year{ya}, ifc::month(ma), ifc::day(da)};
     LOG( "Out: " << out << std::endl );
-    LOG( std::endl ); 
+    LOG( std::endl );
     return out;
 }
 
