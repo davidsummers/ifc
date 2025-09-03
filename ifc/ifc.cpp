@@ -113,7 +113,9 @@ static void MakeCalendar( const uint16_t year_,
 
 void DateLoop( bool debug, int delta_ )
 {
+  LOG( std::endl );
   LOG( "DateLoop Delta: " << delta_ << std::endl );
+  LOG( std::endl );
 
   // Exercise the conversion to and from YMD <-> DAYS_SINCE_EPOCH.
   for ( cal::sys_days doe; // = cal::sys_days( cal::year_month_day( cal::year{ 1968 } / 12 / 29 ) );
