@@ -119,10 +119,11 @@ void DateLoop( bool debug, int delta_ )
 
   // Exercise the conversion to and from YMD <-> DAYS_SINCE_EPOCH.
   for ( cal::sys_days doe; // = cal::sys_days( cal::year_month_day( cal::year{ 1968 } / 12 / 29 ) );
-        doe.time_since_epoch( ).count( ) != 500;
+        doe.time_since_epoch( ).count( ) != 1500;
         doe = doe + cal::days( delta_ ) )
   {
     cal::year_month_day ymd = cal::year_month_day( doe ); // Convert to year_month_day;
+    #if 1
     auto weekday = cal::weekday( doe );
     // Calculate the week number of the month
     unsigned dayNumber = static_cast< unsigned >( ymd.day( ) );
@@ -142,6 +143,7 @@ void DateLoop( bool debug, int delta_ )
     ss2 << cymd;
     assert( doe == convertedDay );
     assert( ymd == cymd );
+  #endif
   }
 }
 
