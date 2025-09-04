@@ -2101,7 +2101,11 @@ year_month_day_last::day() const NOEXCEPT
 {
     CONSTDATA ifc::day d[] =
         { 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 28_d, 29_d };
-    return month() != jun || !y_.is_leap() ? d[ static_cast< unsigned >( month( ) ) - 1] : 28_d; // day of month, takes leap year into account.
+    return month() != jun || !y_.is_leap()
+        ? d[ static_cast< unsigned >( month( ) ) - 1 ]
+        : month( ) == jun && y_.is_leap( )
+        ? 29_d  // 29_d last day of month on jun and leap year.
+        : 28_d; // 28_d last day of month for everything else.
 }
 
 CONSTCD14
