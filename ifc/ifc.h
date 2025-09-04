@@ -89,29 +89,29 @@ namespace detail
 const int EpochYear = 1970;
 const int EpochPrevLeapYear = 1968;
 
-const int daysToEpoch_1970_01_01 = 719527 - 365 - 112; // Days to Epoch 1970-01-01. 719527 = 1970 / 365.2425 with residual of 112.
+const int DaysToEpoch_1970_01_01 = 719527 - 365 - 112; // Days to Epoch 1970-01-01. 719527 = 1970 / 365.2425 with residual of 112.
 
-const int daysIn4Years = 1461; // Number of days in 4 year era.
+const int DaysIn4Years = 1461; // Number of days in 4 year era.
 
-const int daysPerYear = 365;
+const int DaysPerYear = 365;
 
-const int daysPerMonth = 28;
+const int DaysPerMonth = 28;
 
-const int daysPerWeek = 7;
+const int DaysPerWeek = 7;
 
-const int hoursPerDay = 24;
+const int HoursPerDay = 24;
 
-const int monthsPerYear = 13;
+const int MonthsPerYear = 13;
 
 // durations
 
-using days = std::chrono::duration< int, detail::ratio_multiply< std::ratio< hoursPerDay >, std::chrono::hours::period > >;
+using days = std::chrono::duration< int, detail::ratio_multiply< std::ratio< HoursPerDay >, std::chrono::hours::period > >;
 
-using weeks = std::chrono::duration< int, std::ratio_multiply< std::ratio< daysPerWeek>, days::period >::type >;
+using weeks = std::chrono::duration< int, std::ratio_multiply< std::ratio< DaysPerWeek >, days::period >::type >;
 
 using years = std::chrono::years;
 
-using months = std::chrono::duration< int, std::ratio_divide< years::period, std::ratio< monthsPerYear> > >;
+using months = std::chrono::duration< int, std::ratio_divide< years::period, std::ratio< MonthsPerYear> > >;
 
 // time_point
 
@@ -1015,9 +1015,9 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const day& d)
 // month
 
 CONSTCD11 inline month::month(unsigned m) NOEXCEPT : m_(static_cast<decltype(m_)>(m)) {}
-CONSTCD14 inline month& month::operator++() NOEXCEPT {if (++m_ == ( monthsPerYear + 1) ) m_ = 1; return *this;}
+CONSTCD14 inline month& month::operator++() NOEXCEPT {if (++m_ == ( MonthsPerYear + 1) ) m_ = 1; return *this;}
 CONSTCD14 inline month month::operator++(int) NOEXCEPT {auto tmp(*this); ++(*this); return tmp;}
-CONSTCD14 inline month& month::operator--() NOEXCEPT {if (--m_ == 0) m_ = monthsPerYear; return *this;} //
+CONSTCD14 inline month& month::operator--() NOEXCEPT {if (--m_ == 0) m_ = MonthsPerYear; return *this;} //
 CONSTCD14 inline month month::operator--(int) NOEXCEPT {auto tmp(*this); --(*this); return tmp;}
 
 CONSTCD14
@@ -1039,7 +1039,7 @@ month::operator-=(const months& m) NOEXCEPT
 }
 
 CONSTCD11 inline month::operator unsigned() const NOEXCEPT {return m_;}
-CONSTCD11 inline bool month::ok() const NOEXCEPT { return 1 <= m_ && m_ <= monthsPerYear; }
+CONSTCD11 inline bool month::ok() const NOEXCEPT { return 1 <= m_ && m_ <= MonthsPerYear; }
 
 CONSTCD11
 inline
@@ -1095,7 +1095,7 @@ months
 operator-(const month& x, const month& y) NOEXCEPT
 {
     auto const d = static_cast<unsigned>(x) - static_cast<unsigned>(y);
-    return months(d <= ( monthsPerYear - 1 ) ? d : d + monthsPerYear);
+    return months(d <= ( MonthsPerYear - 1 ) ? d : d + MonthsPerYear);
 }
 
 CONSTCD14
@@ -1104,8 +1104,8 @@ month
 operator+(const month& x, const months& y) NOEXCEPT
 {
     auto const mu = static_cast<long long>(static_cast<unsigned>(x)) - 1 + y.count();
-    auto const yr = (mu >= 0 ? mu : mu - (monthsPerYear - 1)) / monthsPerYear;
-    return month{ static_cast<unsigned>( mu - yr * monthsPerYear + 1 ) };
+    auto const yr = (mu >= 0 ? mu : mu - (MonthsPerYear - 1)) / MonthsPerYear;
+    return month{ static_cast<unsigned>( mu - yr * MonthsPerYear + 1 ) };
 }
 
 CONSTCD14
@@ -1729,8 +1729,8 @@ year_month
 operator+(const year_month& ym, const months& dm) NOEXCEPT
 {
     auto dmi = static_cast<int>(static_cast<unsigned>(ym.month())) - 1 + dm.count();
-    auto dy = (dmi >= 0 ? dmi : dmi - (monthsPerYear - 1)) / monthsPerYear;
-    dmi = dmi - dy * monthsPerYear + 1;
+    auto dy = (dmi >= 0 ? dmi : dmi - (MonthsPerYear - 1)) / MonthsPerYear;
+    dmi = dmi - dy * MonthsPerYear + 1;
     return (ym.year() + years(dy)) / month(static_cast<unsigned>(dmi));
 }
 
@@ -2316,8 +2316,8 @@ year_month_day::to_days() const NOEXCEPT
     auto const d = static_cast< unsigned >( d_ );
     LOG( std::endl );
     LOG( "to_days: " << y_ << "-" << m << "-" << d_ << std::endl );
-    auto const yearDays = ( y - EpochYear ) * daysPerYear;
-    auto const monthDays = ( m - 1 ) * daysPerMonth;
+    auto const yearDays = ( y - EpochYear ) * DaysPerYear;
+    auto const monthDays = ( m - 1 ) * DaysPerMonth;
     int const totalDays = yearDays + monthDays + ( d - 1 );
     LOG( ""
          << "TotalDays: " << totalDays
@@ -2434,42 +2434,44 @@ year_month_day::from_days( days dayNum_ ) NOEXCEPT
     LOG( "from_days: DayNum0 = " << dayNum_.count( ) << std::endl );
 
     // Calculate dayPoint from epoch.
-    auto const dayPoint = dayNum_.count() + daysToEpoch_1970_01_01; // Day 0 = 1970-01-01.
+    auto const dayPoint = dayNum_.count() + DaysToEpoch_1970_01_01; // Day 0 = 1970-01-01.
     LOG( "DayPoint = " << dayPoint << std::endl; )
 
         // Calculate current year.
-    auto const currentYear = dayPoint / daysPerYear;
+    auto const currentYear = dayPoint / DaysPerYear;
     LOG( "Year: " << currentYear << std:: endl );
-    auto const residual = dayPoint % daysPerYear;
+    auto const residual = dayPoint % DaysPerYear;
     LOG( "Residual (only used to find offset for constant): " << residual << std::endl );
 
     // Calculate currentCycleDelta of dayNum_ offset to LeapYearCycle by
     // adding days to year offset from previous Leap Year.
     auto const currentCycleDelta =
-        dayNum_.count( ) + ( EpochYear - EpochPrevLeapYear ) * daysPerYear;
+        dayNum_.count( ) + ( EpochYear - EpochPrevLeapYear ) * DaysPerYear;
+
     auto const currentCycleDeltaAdj = currentCycleDelta < 0
-        ? currentCycleDelta + daysPerYear * ( EpochPrevLeapYear - currentYear )
+        ? currentCycleDelta + DaysPerYear * ( EpochPrevLeapYear - currentYear )
         : currentCycleDelta;
+
     LOG( "CurrentCycleDelta: " << currentCycleDelta << ", CurrntCycleDeltaAdj: " << currentCycleDeltaAdj << std::endl );
 
     // Calculate day of Year.
-    auto const doy = currentCycleDeltaAdj % daysPerYear;
+    auto const doy = currentCycleDeltaAdj % DaysPerYear;
     LOG( "DOY: " << doy << std::endl );
-    assert( doy >= 0 && doy <= daysPerYear );
+    assert( doy >= 0 && doy <= DaysPerYear );
 
-    auto const m0 = doy / daysPerMonth;
+    auto const m0 = doy / DaysPerMonth;
     LOG( "Month: " << m0 << std::endl );
-    assert( m0 >= 0 && m0 <= monthsPerYear ); // Some years can have one more month (End of Year).
+    assert( m0 >= 0 && m0 <= MonthsPerYear ); // Some years can have one more month (End of Year).
     
-    auto const d0 = doy - ( m0 * daysPerMonth );
+    auto const d0 = doy - ( m0 * DaysPerMonth );
     LOG( "Day: " << d0 << std::endl );
-    assert( d0 >= 0 && d0 <= daysPerMonth ); // Some months can have 1 more day (End of Year and Leap Day).
+    assert( d0 >= 0 && d0 <= DaysPerMonth ); // Some months can have 1 more day (End of Year and Leap Day).
 
     // Adjust month.
     auto const ma = doy == 364 ? m0 - 1 : m0;
 
     //Adjust day.
-    auto const da = doy == 364 ? daysPerMonth : d0;
+    auto const da = doy == 364 ? DaysPerMonth : d0;
 
     // Finally, output year, month, day, changing month and day to 1-based values.
     auto out = year_month_day{ ifc::year{ currentYear }, ifc::month( ma + 1 ), ifc::day( da + 1 )};
