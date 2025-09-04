@@ -2308,8 +2308,8 @@ inline
 days
 year_month_day::to_days() const NOEXCEPT
 {
-    const bool debug = true;
-    
+    const bool debug = false;
+
     auto const yr = ifc::year( y_ );
     auto const y = static_cast< int >( y_ );
     auto const m = static_cast< unsigned >( m_ );
@@ -2318,7 +2318,7 @@ year_month_day::to_days() const NOEXCEPT
     LOG( "to_days: " << y_ << "-" << m << "-" << d_ << std::endl );
     auto const yearDays = ( y - EpochYear ) * daysPerYear;
     auto const monthDays = ( m - 1 ) * daysPerMonth;
-    auto const totalDays = yearDays + monthDays + ( d - 1 );
+    int const totalDays = yearDays + monthDays + ( d - 1 );
     LOG( ""
          << "TotalDays: " << totalDays
          << " = YearDays: " << yearDays
@@ -2427,7 +2427,7 @@ inline
 year_month_day
 year_month_day::from_days( days dayNum_ ) NOEXCEPT
 {
-    const bool debug = true;
+    const bool debug = false;
 
     // LOG Formatting.
     LOG( std::endl );
@@ -2437,22 +2437,25 @@ year_month_day::from_days( days dayNum_ ) NOEXCEPT
     auto const dayPoint = dayNum_.count() + daysToEpoch_1970_01_01; // Day 0 = 1970-01-01.
     LOG( "DayPoint = " << dayPoint << std::endl; )
 
-    // Calculate currentCycleDelta of dayNum_ offset to LeapYearCycle by
-    // adding days to year offset from previous Leap Year.
-    auto const currentCycleDelta =
-       dayNum_.count( ) + ( EpochYear - EpochPrevLeapYear ) * daysPerYear;
-    LOG( "CurrentCycleDelta: " << currentCycleDelta << std::endl );
-
-    // Calculate day of Year.
-    auto const doy = currentCycleDelta % daysPerYear;
-    LOG( "DOY: " << doy << std::endl );
-    assert( doy >= 0 && doy <= daysPerYear );
-
-    // Calculate current year.
+        // Calculate current year.
     auto const currentYear = dayPoint / daysPerYear;
     LOG( "Year: " << currentYear << std:: endl );
     auto const residual = dayPoint % daysPerYear;
     LOG( "Residual (only used to find offset for constant): " << residual << std::endl );
+
+    // Calculate currentCycleDelta of dayNum_ offset to LeapYearCycle by
+    // adding days to year offset from previous Leap Year.
+    auto const currentCycleDelta =
+        dayNum_.count( ) + ( EpochYear - EpochPrevLeapYear ) * daysPerYear;
+    auto const currentCycleDeltaAdj = currentCycleDelta < 0
+        ? currentCycleDelta + daysPerYear * ( EpochPrevLeapYear - currentYear )
+        : currentCycleDelta;
+    LOG( "CurrentCycleDelta: " << currentCycleDelta << ", CurrntCycleDeltaAdj: " << currentCycleDeltaAdj << std::endl );
+
+    // Calculate day of Year.
+    auto const doy = currentCycleDeltaAdj % daysPerYear;
+    LOG( "DOY: " << doy << std::endl );
+    assert( doy >= 0 && doy <= daysPerYear );
 
     auto const m0 = doy / daysPerMonth;
     LOG( "Month: " << m0 << std::endl );
