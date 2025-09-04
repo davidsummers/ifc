@@ -86,7 +86,10 @@ namespace detail
 
 // constants
 
-const int daysToEpoch_1970_01_01 = 719178; // Days to Epoch 1970-01-01.
+const int EpochYear = 1970;
+const int EpochPrevLeapYear = 1968;
+
+const int daysToEpoch_1970_01_01 = 719527 - 365 - 112; // Days to Epoch 1970-01-01. 719527 = 1970 / 365.2425 with residual of 112.
 
 const int daysIn4Years = 1461; // Number of days in 4 year era.
 
@@ -2305,33 +2308,27 @@ inline
 days
 year_month_day::to_days() const NOEXCEPT
 {
-    const bool debug = false;
-    static_assert(std::numeric_limits<unsigned>::digits >= 18,
-             "This algorithm has not been ported to a 16 bit unsigned integer");
-    static_assert(std::numeric_limits<int>::digits >= 20,
-             "This algorithm has not been ported to a 16 bit signed integer");
+    const bool debug = true;
+    
     auto const yr = ifc::year( y_ );
-    auto const y = static_cast<int>(y_) - 1; // Adjusted.
-    auto const m = static_cast<unsigned>(m_);
-    auto const d = static_cast<unsigned>(d_);
+    auto const y = static_cast< int >( y_ );
+    auto const m = static_cast< unsigned >( m_ );
+    auto const d = static_cast< unsigned >( d_ );
     LOG( std::endl );
     LOG( "to_days: " << y_ << "-" << m << "-" << d_ << std::endl );
-    LOG( "Converted Year: " << y << std::endl );
-    auto const era = (y >= 0 ? y : y-3) / 4;
-    LOG( "Era: " << era << std::endl );
-    auto const yoe = static_cast<unsigned>(y - era * 4);       // [0, 3]
-    LOG( "Year of Era: " << yoe << std::endl );
-    assert( yoe >= 0 && yoe <= 3 );
-    auto const doy = ( m - 1 ) * daysPerMonth + d + ( m > 6 && yr.is_leap( ) ? 1 : 0 );     // [0, 365]
-    LOG( "Day of Year (1 based): " << doy + 1 << ", Actually (0 based): " << doy << std::endl );
-    assert( doy >= 0 && doy <= ( daysPerYear + 1 ) );
-    auto const doe = yoe * daysPerYear + doy;                          // [0, 1460]
-    LOG( "Day of Era: " << doe << std::endl );
-    assert( doe >= 0 && doe < daysIn4Years );
-    auto out = days{era * daysIn4Years + static_cast<int>(doe) - daysToEpoch_1970_01_01};
-    LOG( "Out: " << out << std::endl );
+    auto const yearDays = ( y - EpochYear ) * daysPerYear;
+    auto const monthDays = ( m - 1 ) * daysPerMonth;
+    auto const totalDays = yearDays + monthDays + ( d - 1 );
+    LOG( ""
+         << "TotalDays: " << totalDays
+         << " = YearDays: " << yearDays
+         << " + MonthDays: " << monthDays
+         << " + Days: " << d
+         << std::endl );
+    
+    LOG( "Out: " << totalDays << std::endl );
     LOG( std::endl );
-    return out;
+    return days{ totalDays };
 }
 
 CONSTCD14
@@ -2428,45 +2425,51 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const year_month_day& ymd)
 CONSTCD14
 inline
 year_month_day
-year_month_day::from_days(days dp) NOEXCEPT
+year_month_day::from_days( days dayNum_ ) NOEXCEPT
 {
-    const bool debug = false;
-    static_assert(std::numeric_limits<unsigned>::digits >= 18,
-             "This algorithm has not been ported to a 16 bit unsigned integer");
-    static_assert(std::numeric_limits<int>::digits >= 20,
-             "This algorithm has not been ported to a 16 bit signed integer");
+    const bool debug = true;
+
+    // LOG Formatting.
     LOG( std::endl );
-    LOG( "from_days: DP = " << dp.count( ) << std::endl );
-    auto const z = dp.count() + daysToEpoch_1970_01_01; // Day 0 = 1970-01-01.
-    LOG( "z = " << z << std::endl; )
-    auto const era = ( z >= 0 ? z : z - (daysIn4Years - 1) ) / daysIn4Years; // Adjust if negative input.
-    LOG( "Era = " << era << std::endl );
-    auto const doe = static_cast< unsigned >( z - era * daysIn4Years ); // 0-based [0, 1460]
-    LOG( "Day of Era: " << doe << std::endl );
-    assert( doe >= 0 && doe <= ( daysIn4Years - 1 ) ); // 0-based.
-    auto const yoe = (doe - ( doe / daysIn4Years ) ) / daysPerYear + 1; // 0-based [0, 3]
-    LOG( "Year of Era: " << yoe << std::endl );
-    assert( yoe >= 0 && yoe <= 3 );
-    auto const y = static_cast<sys_days::rep>(yoe) + era * 4;
-    auto const doy = doe - ( (daysPerYear + 0) * ( yoe - 1 ) ) - 1; // 0-based [0, 365]
-    auto const doya = doy == 4294967295 ? 364 : doy;
-    LOG( "Day of Year: " << doy << ", Adjusted (0 based): " << doya << ", Adjusted (1 based): " << doya + 1 << std::endl );
-    assert( doya >= 0 && doya <= 365 ); // Up to 366 days [0, 365] (0 based).
-    auto const m = static_cast< int >( doya / daysPerMonth ) + 1;                   // [1, 13]
-    auto const ma = m == ( monthsPerYear + 1 ) && doya == 365 ? 1 : m == ( monthsPerYear + 1 ) ? monthsPerYear : m; // Adjust month for last day of year where it is 14.
-    LOG( "Month: " << m << ", Month Adjusted: " << ma << std::endl );
-    assert( ma >= 1 && ma <= monthsPerYear );
-    auto const d = doya - ( ( ma - 1 ) * daysPerMonth ) + 1;                         // [1, 28]
-    auto const da = d >= 366 ? 1 : d >= 30 ? d - 29 : d; // Adjust and wrap day if it goes over 30.
-    LOG( "Day: " << d << ", Day Adjusted: " << da << std::endl );
-    auto const ya = d == 29 && m == 14 ? y - 1 : y; // Adjust year for last day of year.
-    auto yr = ifc::year( ya );
-    LOG( "Year: " << y << ", Leap Year: " << yr.is_leap( ) << ", Year Adjusted: " << ya << std::endl );
-    assert( da >= 1 && // Verify day is greater or equal 1.
-         ( ( ma == 6 && yr.is_leap( ) && da <= 29 ) || // Verify June has <= 29 days during leap year.
-         ( ( ma == monthsPerYear && d <= 29 ) ) || // Verify December has days <= 29.
-         ( da <= daysPerMonth ) ) ); // All others are months have days  <= 28.
-    auto out = year_month_day{ifc::year{ya}, ifc::month(ma), ifc::day(da)};
+    LOG( "from_days: DayNum0 = " << dayNum_.count( ) << std::endl );
+
+    // Calculate dayPoint from epoch.
+    auto const dayPoint = dayNum_.count() + daysToEpoch_1970_01_01; // Day 0 = 1970-01-01.
+    LOG( "DayPoint = " << dayPoint << std::endl; )
+
+    // Calculate currentCycleDelta of dayNum_ offset to LeapYearCycle by
+    // adding days to year offset from previous Leap Year.
+    auto const currentCycleDelta =
+       dayNum_.count( ) + ( EpochYear - EpochPrevLeapYear ) * daysPerYear;
+    LOG( "CurrentCycleDelta: " << currentCycleDelta << std::endl );
+
+    // Calculate day of Year.
+    auto const doy = currentCycleDelta % daysPerYear;
+    LOG( "DOY: " << doy << std::endl );
+    assert( doy >= 0 && doy <= daysPerYear );
+
+    // Calculate current year.
+    auto const currentYear = dayPoint / daysPerYear;
+    LOG( "Year: " << currentYear << std:: endl );
+    auto const residual = dayPoint % daysPerYear;
+    LOG( "Residual (only used to find offset for constant): " << residual << std::endl );
+
+    auto const m0 = doy / daysPerMonth;
+    LOG( "Month: " << m0 << std::endl );
+    assert( m0 >= 0 && m0 <= monthsPerYear ); // Some years can have one more month (End of Year).
+    
+    auto const d0 = doy - ( m0 * daysPerMonth );
+    LOG( "Day: " << d0 << std::endl );
+    assert( d0 >= 0 && d0 <= daysPerMonth ); // Some months can have 1 more day (End of Year and Leap Day).
+
+    // Adjust month.
+    auto const ma = doy == 364 ? m0 - 1 : m0;
+
+    //Adjust day.
+    auto const da = doy == 364 ? daysPerMonth : d0;
+
+    // Finally, output year, month, day, changing month and day to 1-based values.
+    auto out = year_month_day{ ifc::year{ currentYear }, ifc::month( ma + 1 ), ifc::day( da + 1 )};
     LOG( "Out: " << out << std::endl );
     LOG( std::endl );
     return out;
