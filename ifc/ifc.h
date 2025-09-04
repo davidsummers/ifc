@@ -103,6 +103,8 @@ const int HoursPerDay = 24;
 
 const int MonthsPerYear = 13;
 
+const int WeeksPerMonth = 4;
+
 // durations
 
 using days = std::chrono::duration< int, detail::ratio_multiply< std::ratio< HoursPerDay >, std::chrono::hours::period > >;
@@ -1155,7 +1157,7 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const month& m)
     case 8:
         os << "Jul";
         break;
-    case 89:
+    case 9:
         os << "Aug";
         break;
     case 10:
@@ -1315,8 +1317,8 @@ unsigned char
 weekday::weekday_from_days(int z) NOEXCEPT
 {
     return static_cast< unsigned char >( static_cast< unsigned >(
-        z >= -4 ? ( z + 0 ) % 7
-                : ( z + 1 ) % 7 + 6 ) );
+        z >= -4 ? ( z + 0 ) % DaysPerWeek
+                : ( z + 1 ) % DaysPerWeek + (DaysPerWeek - 1) ) );
 }
 
 CONSTCD11
@@ -1337,11 +1339,11 @@ weekday::weekday(const local_days& dp) NOEXCEPT
     : wd_(weekday_from_days(dp.time_since_epoch().count()))
     {}
 
-CONSTCD14 inline weekday& weekday::operator++() NOEXCEPT {if (++wd_ == 7) wd_ = 0; return *this;}
+CONSTCD14 inline weekday& weekday::operator++() NOEXCEPT {if (++wd_ == DaysPerWeek) wd_ = 0; return *this;}
 CONSTCD14 inline weekday weekday::operator++(int) NOEXCEPT {auto tmp(*this); ++(*this); return tmp;}
-CONSTCD14 inline weekday& weekday::operator--() NOEXCEPT {if (wd_-- == 0) wd_ = 6; return *this;}
+CONSTCD14 inline weekday& weekday::operator--() NOEXCEPT {if (wd_-- == 0) wd_ = (DaysPerWeek - 1); return *this;}
 CONSTCD14 inline weekday weekday::operator--(int) NOEXCEPT {auto tmp(*this); --(*this); return tmp;}
-CONSTCD11 inline unsigned weekday::c_encoding() const NOEXCEPT { return wd_ % 7; }
+CONSTCD11 inline unsigned weekday::c_encoding() const NOEXCEPT { return wd_ % DaysPerWeek; }
 
 CONSTCD14
 inline
@@ -1368,7 +1370,7 @@ weekday::operator unsigned() const NOEXCEPT
     return static_cast<unsigned>(wd_);
 }
 
-CONSTCD11 inline bool weekday::ok() const NOEXCEPT {return wd_ <= 6;}
+CONSTCD11 inline bool weekday::ok() const NOEXCEPT {return wd_ <= (DaysPerWeek - 1);}
 
 CONSTCD11
 inline
@@ -1392,7 +1394,7 @@ days
 operator-(const weekday& x, const weekday& y) NOEXCEPT
 {
     auto const diff = static_cast<unsigned>(x) - static_cast<unsigned>(y);
-    return days{diff <= 6 ? diff : diff + 7};
+    return days{ diff <= ( DaysPerWeek - 1 ) ? diff : diff + DaysPerWeek };
 }
 
 CONSTCD14
@@ -1401,8 +1403,8 @@ weekday
 operator+(const weekday& x, const days& y) NOEXCEPT
 {
     auto const wdu = static_cast<long long>(static_cast<unsigned>(x)) + y.count();
-    auto const wk = (wdu >= 0 ? wdu : wdu-6) / 7;
-    return weekday{static_cast<unsigned>(wdu - wk * 7)};
+    auto const wk = ( wdu >= 0 ? wdu : wdu - (DaysPerWeek - 1) ) / DaysPerWeek;
+    return weekday{static_cast<unsigned>(wdu - wk * DaysPerWeek)};
 }
 
 CONSTCD14
@@ -1544,7 +1546,7 @@ inline
 bool
 weekday_indexed::ok() const NOEXCEPT
 {
-    return weekday().ok() && 1 <= index_ && index_ <= 4;
+    return weekday().ok() && 1 <= index_ && index_ <= WeeksPerMonth;
 }
 
 CONSTCD11
@@ -2104,7 +2106,7 @@ year_month_day_last::day() const NOEXCEPT
     return month() != jun || !y_.is_leap()
         ? d[ static_cast< unsigned >( month( ) ) - 1 ]
         : month( ) == jun && y_.is_leap( )
-        ? 29_d  // 29_d last day of month on jun and leap year.
+        ? 29_d  // 29_d last day of month on jun.
         : 28_d; // 28_d last day of month for everything else.
 }
 
@@ -2472,10 +2474,10 @@ year_month_day::from_days( days dayNum_ ) NOEXCEPT
     assert( d0 >= 0 && d0 <= DaysPerMonth ); // Some months can have 1 more day (End of Year and Leap Day).
 
     // Adjust month.
-    auto const ma = doy == 364 ? m0 - 1 : m0;
+    auto const ma = doy == ( DaysPerYear - 1 ) ? m0 - 1 : m0;
 
     //Adjust day.
-    auto const da = doy == 364 ? DaysPerMonth : d0;
+    auto const da = doy == ( DaysPerYear - 1 ) ? DaysPerMonth : d0;
 
     // Finally, output year, month, day, changing month and day to 1-based values.
     auto out = year_month_day{ ifc::year{ currentYear }, ifc::month( ma + 1 ), ifc::day( da + 1 )};
@@ -2640,9 +2642,9 @@ year_month_weekday::ok() const NOEXCEPT
 {
     if (!y_.ok() || !m_.ok() || !wdi_.weekday().ok() || wdi_.index() < 1)
         return false;
-    if (wdi_.index() <= 4)
+    if (wdi_.index() <= WeeksPerMonth)
         return true;
-    auto d2 = wdi_.weekday() - ifc::weekday(y_/m_/1) + days((wdi_.index()-1)*7 + 1);
+    auto d2 = wdi_.weekday() - ifc::weekday(y_/m_/1) + days((wdi_.index()-1)*DaysPerWeek + 1);
     return static_cast<unsigned>(d2.count()) <= static_cast<unsigned>((y_/m_/last).day());
 }
 
@@ -2654,7 +2656,7 @@ year_month_weekday::from_days(days d) NOEXCEPT
     sys_days dp{d};
     auto const wd = ifc::weekday(dp);
     auto const ymd = year_month_day(dp);
-    return {ymd.year(), ymd.month(), wd[(static_cast<unsigned>(ymd.day())-1)/7+1]};
+    return {ymd.year(), ymd.month(), wd[(static_cast<unsigned>(ymd.day())-1)/DaysPerWeek+1]};
 }
 
 CONSTCD14
@@ -2663,7 +2665,7 @@ days
 year_month_weekday::to_days() const NOEXCEPT
 {
     auto d = sys_days(y_/m_/1);
-    return (d + (wdi_.weekday() - ifc::weekday(d) + days{(wdi_.index()-1)*7})
+    return (d + (wdi_.weekday() - ifc::weekday(d) + days{(wdi_.index()-1)*DaysPerWeek})
            ).time_since_epoch();
 }
 
