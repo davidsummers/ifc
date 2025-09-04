@@ -1317,7 +1317,7 @@ unsigned char
 weekday::weekday_from_days(int z) NOEXCEPT
 {
     return static_cast< unsigned char >( static_cast< unsigned >(
-        z >= -4 ? ( z + 0 ) % DaysPerWeek
+        z >=  0 ? ( z + 0 ) % DaysPerWeek
                 : ( z + 1 ) % DaysPerWeek + (DaysPerWeek - 1) ) );
 }
 
