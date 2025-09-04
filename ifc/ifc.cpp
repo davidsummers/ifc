@@ -131,8 +131,8 @@ void DateLoop( bool debug, int delta_ )
     cal::sys_days convertedDay = cal::sys_days( ymd );
     cal::year_month_day cymd = cal::year_month_day( convertedDay );
     LOG( "DOE: " << doe.time_since_epoch( )
-          << " Week: " << weekNumber
-          << " Weekday: " << weekday
+          << " Wk: " << weekNumber
+          << " Wkday: " << weekday
           << " Day: " << ymd
           << " Converted: " << convertedDay.time_since_epoch( ).count( ) 
           << " CYMD: " << cymd
