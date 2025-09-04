@@ -119,7 +119,7 @@ void DateLoop( bool debug, int delta_ )
 
   // Exercise the conversion to and from YMD <-> DAYS_SINCE_EPOCH.
   for ( cal::sys_days doe; // = cal::sys_days( cal::year_month_day( cal::year{ 1968 } / 12 / 29 ) );
-        doe.time_since_epoch( ).count( ) != 1500;
+        abs( doe.time_since_epoch( ).count( ) ) != 1500;
         doe = doe + cal::days( delta_ ) )
   {
     cal::year_month_day ymd = cal::year_month_day( doe ); // Convert to year_month_day;
