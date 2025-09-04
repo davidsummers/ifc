@@ -854,7 +854,7 @@ CONSTCD14 inline day day::operator--(int) NOEXCEPT {auto tmp(*this); --(*this); 
 CONSTCD14 inline day& day::operator+=(const days& d) NOEXCEPT {*this = *this + d; return *this;}
 CONSTCD14 inline day& day::operator-=(const days& d) NOEXCEPT {*this = *this - d; return *this;}
 CONSTCD11 inline day::operator unsigned() const NOEXCEPT {return d_;}
-CONSTCD11 inline bool day::ok() const NOEXCEPT {return 1 <= d_ && d_ <= 29;} // Some months (2) have 29 days.
+CONSTCD11 inline bool day::ok() const NOEXCEPT {return 1 <= d_ && d_ <= ( DaysPerMonth + 1 );} // Some months (2) have 29 days.
 
 CONSTCD11
 inline
