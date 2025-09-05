@@ -37,11 +37,13 @@ static void MakeCalendar( const uint16_t year_,
   namespace fn = rangeless::fn;
   using fn::operators::operator%;
 
-  const bool debug = true;
+  const bool debug = false;
   const int lineLength = 78;
   const int yearLength = 4;
-  std::cout << std::string( (lineLength - yearLength ) / 2, ' ' ) << year_ << std::endl;
 
+  std::cout << std::string( (lineLength - yearLength ) / 2, ' ' ) << year_ << std::endl;
+  std::cout << std::endl;
+  
   fn::seq( [ year_, myDate = cal::sys_days{ cal::year{ year_ } / cal::January / 1 } ] ( ) mutable
   {
     auto dt = cal::year_month_day{ myDate };
@@ -151,7 +153,8 @@ void DateLoop( bool debug, int delta_ )
 
 void tests( )
 {
-  bool debug = true;
+  bool debug = false;
+#if 0
   LOG( "*** Tests Begin:" << std::endl );
   auto day0 = std::chrono::year_month_day( std::chrono::year( 1970 ), std::chrono::month( 1 ), std::chrono::day( 1 ) );
   LOG( "Day 0 = " << day0 << std::endl );
@@ -165,12 +168,15 @@ void tests( )
  
   LOG( std::endl );
   LOG( "Begin Loop" << std::endl );
+#endif
 
   DateLoop( debug,  1 ); // Forward
   DateLoop( debug, -1 ); // Backwards
-  
+
+#if 0
   LOG( "*** Tests End:" << std::endl );
   LOG( std::endl );
+#endif
 }
 
 int main( int argc_, char **argv_ )
