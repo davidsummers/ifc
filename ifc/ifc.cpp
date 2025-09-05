@@ -1,7 +1,6 @@
 #include <array>
 #include <cassert>
 #include <chrono>
-#include <optional>
 #include <iomanip>
 #include <iostream>
 #include <utility>
@@ -20,10 +19,10 @@
 */
 
 #if 0
-std::string version( ) { return "std::chrono"; }
+std::string version = "std::chrono";
 namespace cal   = std::chrono;
 #else
-std::string version( ) { return "ifc"; }
+std::string version = "ifc";
 namespace cal   = ifc;
 #endif
 
@@ -61,6 +60,15 @@ static void MakeCalendar( const uint16_t year_,
     auto d1 = cal::local_days( date1 );
     auto d2 = cal::local_days( date2 );
     int wn = std::chrono::duration_cast< cal::weeks >( d2 - d1 ).count( );
+    // If it is the last day of year or leap day then keep it in the same week
+    // by reducing the week number.
+    // FIXME: I think a better way is to use the last month and/or last day and compare with that
+    // but I will do that in the future.
+    unsigned dayNum = static_cast< unsigned >( date2.day( ) );
+    if ( dayNum == 29 && version == "ifc" )
+    {
+      --wn;
+    }
     // std::cout << "Date: " << date2 << " Week: " << wn << std::endl; 
     return std::make_pair( date2.month( ), wn );
   })
@@ -181,7 +189,7 @@ void tests( )
 
 int main( int argc_, char **argv_ )
 {
-  std::cout << "Version: " << version( ) << std::endl;
+  std::cout << "Version: " << version << std::endl;
 
   if ( argc_ != 2 )
   {
