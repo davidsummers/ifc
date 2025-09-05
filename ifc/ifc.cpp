@@ -44,11 +44,12 @@ static void MakeCalendar( const uint16_t year_,
 
   fn::seq( [ year_, myDate = cal::sys_days{ cal::year{ year_ } / cal::January / 1 } ] ( ) mutable
   {
-    LOG( "Date: " << myDate << ", Epoch: " << myDate.time_since_epoch( ) << std::endl );
+    auto dt = cal::year_month_day{ myDate };
+    LOG( "Date: " << dt << ", Epoch: " << myDate.time_since_epoch( ) << std::endl );
     auto ret = myDate;
     myDate = myDate + cal::days{ 1 };
     // std::cout << "Gen: " << cal::format( "%y-%m-%d", ret ) << std::endl;
-    return cal::year_month_day{ ret }.year( ) == cal::year{ year_ } ? ret : fn::end_seq();
+    return dt.year( ) == cal::year{ year_ } ? ret : fn::end_seq();
   })
 
   % fn::group_adjacent_by( [ ] ( const date_t &d_ )
@@ -59,7 +60,7 @@ static void MakeCalendar( const uint16_t year_,
     auto d2 = cal::local_days( date2 );
     int wn = std::chrono::duration_cast< cal::weeks >( d2 - d1 ).count( );
     // std::cout << "Date: " << date2 << " Week: " << wn << std::endl; 
-    return std::make_pair( cal::year_month_day{ d_ }.month( ), wn );
+    return std::make_pair( date2.month( ), wn );
   })
 
     // format a line for a week, e.g. "       1  2  3  4  5"
@@ -84,7 +85,7 @@ static void MakeCalendar( const uint16_t year_,
         + " " + std::format( "{0:%e}", d_ );
     } );
 
-    return { cal::year_month_day{ wk_dates.front( ) }.month( ), weekStr };
+    return { cal::year_month_day{ first }.month( ), weekStr };
     })
 
   % fn::group_adjacent_by( fn::by::first{ } ) // by month
