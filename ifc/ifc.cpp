@@ -55,7 +55,10 @@ static void MakeCalendar( const uint16_t year_,
 
   % fn::group_adjacent_by( [ ] ( const date_t &d_ )
   {
-    cal::year_month_day date1 { ( cal::year_month_day{ d_ }.year( ) - cal::years( 1 ) ) / cal::December / cal::Sunday[ cal::last ] };
+    cal::year_month_day gregLastSunday{ ( cal::year_month_day{ d_ }.year( ) - cal::years( 1 ) ) / cal::December / cal::Sunday[ cal::last ] };
+    cal::year_month_day ifcLastSunday{  ( cal::year_month_day{ d_ }.year( ) - cal::years( 0 ) ) / cal::January  / 1                        };
+    cal::year_month_day date1 = version == "IFC" ? ifcLastSunday : gregLastSunday;
+
     cal::year_month_day date2 { d_ };
     auto d1 = cal::local_days( date1 );
     auto d2 = cal::local_days( date2 );
