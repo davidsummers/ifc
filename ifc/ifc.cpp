@@ -189,6 +189,35 @@ static void MakeCalendar( const uint16_t year_,
   });
 }
 
+void TestDate( cal::sys_days doe_ )
+{
+  const bool debug = false;
+
+  cal::year_month_day ymd = cal::year_month_day( doe_ ); // Convert to year_month_day;
+
+#if 1
+  auto weekday = cal::weekday( doe_ );
+  // Calculate the week number of the month
+  unsigned dayNumber = static_cast< unsigned >( ymd.day( ) );
+  int weekNumber = static_cast< int >( dayNumber - 1 ) / 7 + 1;
+  cal::sys_days convertedDay = cal::sys_days( ymd );
+  cal::year_month_day cymd = cal::year_month_day( convertedDay );
+  LOG( "DOE: " << doe_.time_since_epoch( )
+        << " Wk: " << weekNumber
+        << " Wkday: " << weekday
+        << " Day: " << ymd
+        << " Converted: " << convertedDay.time_since_epoch( ).count( ) 
+        << " CYMD: " << cymd
+        << std::endl );
+  std::stringstream ss1;
+  ss1 << ymd;
+  std::stringstream ss2;
+  ss2 << cymd;
+  assert( doe_ == convertedDay );
+  assert( ymd == cymd );
+  #endif
+}
+
 void DateLoop( bool debug, int delta_ )
 {
   LOG( std::endl );
@@ -200,28 +229,7 @@ void DateLoop( bool debug, int delta_ )
         abs( doe.time_since_epoch( ).count( ) ) != 1500;
         doe = doe + cal::days( delta_ ) )
   {
-    cal::year_month_day ymd = cal::year_month_day( doe ); // Convert to year_month_day;
-    #if 1
-    auto weekday = cal::weekday( doe );
-    // Calculate the week number of the month
-    unsigned dayNumber = static_cast< unsigned >( ymd.day( ) );
-    int weekNumber = static_cast< int >( dayNumber - 1 ) / 7 + 1;
-    cal::sys_days convertedDay = cal::sys_days( ymd );
-    cal::year_month_day cymd = cal::year_month_day( convertedDay );
-    LOG( "DOE: " << doe.time_since_epoch( )
-          << " Wk: " << weekNumber
-          << " Wkday: " << weekday
-          << " Day: " << ymd
-          << " Converted: " << convertedDay.time_since_epoch( ).count( ) 
-          << " CYMD: " << cymd
-          << std::endl );
-    std::stringstream ss1;
-    ss1 << ymd;
-    std::stringstream ss2;
-    ss2 << cymd;
-    assert( doe == convertedDay );
-    assert( ymd == cymd );
-  #endif
+    TestDate( doe );
   }
 }
 
