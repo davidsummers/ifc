@@ -11,13 +11,14 @@
 #include "ifc.h"
 #include "fn.hpp"
 
-/*
+/* Reference Material
 [        D ](https://wiki.dlang.org/Component_programming_with_ranges)
 [     Rust ](https://gist.github.com/DanielKeep/7c87e697d5810803d069)
 [ range-v3 ](https://github.com/ericniebler/range-v3/blob/master/example/calendar.cpp)
 [  Haskell ](https://github.com/BartoszMilewski/Calendar/blob/master/Main.hs)
 */
 
+// Select between compiling the IFC or the Gregorian version.
 #if 0
 std::string version = "Gregorian";
 namespace cal   = std::chrono;
@@ -28,6 +29,68 @@ namespace cal   = ifc;
 
 using date_t    = cal::sys_days;
 using dates_t   = std::vector< date_t >;
+
+static void MakeCalendar( const uint16_t year_, 
+                          const  uint8_t num_months_horizontally_, 
+                          std::ostream &ostr_ );
+
+void tests( );
+
+int main( int argc_, char **argv_ )
+{
+  std::cout << "Version: " << version << std::endl;
+
+  if ( argc_ != 2 )
+  {
+    std::cout << "Usage: " << argv_[ 0 ] << " YearNumber" << std::endl;
+    return 1;
+  }
+  else
+  {
+    tests( );
+    int year = atoi( argv_[ 1 ] );
+    MakeCalendar( year, 3, std::cout );
+  }
+
+  return 0;
+}
+
+/*
+Output for: Gregorian 1970
+
+         Jan                      Feb                      Mar
+ Su Mo Tu We Th Fr Sa     Su Mo Tu We Th Fr Sa     Su Mo Tu We Th Fr Sa Ho
+           1  2  3  4                        1                        1
+  5  6  7  8  9 10 11      2  3  4  5  6  7  8      2  3  4  5  6  7  8
+ 12 13 14 15 16 17 18      9 10 11 12 13 14 15      9 10 11 12 13 14 15
+ 19 20 21 22 23 24 25     16 17 18 19 20 21 22     16 17 18 19 20 21 22
+ 26 27 28 29 30 31        23 24 25 26 27 28        23 24 25 26 27 28 29
+                                                   30 31
+         Apr                      May                      Jun
+ Su Mo Tu We Th Fr Sa     Su Mo Tu We Th Fr Sa     Su Mo Tu We Th Fr Sa Ho
+        1  2  3  4  5                  1  2  3      1  2  3  4  5  6  7
+  6  7  8  9 10 11 12      4  5  6  7  8  9 10      8  9 10 11 12 13 14
+ 13 14 15 16 17 18 19     11 12 13 14 15 16 17     15 16 17 18 19 20 21
+ 20 21 22 23 24 25 26     18 19 20 21 22 23 24     22 23 24 25 26 27 28
+ 27 28 29 30              25 26 27 28 29 30 31     29 30
+
+         Jul                      Aug                      Sep
+ Su Mo Tu We Th Fr Sa     Su Mo Tu We Th Fr Sa     Su Mo Tu We Th Fr Sa Ho
+        1  2  3  4  5                     1  2         1  2  3  4  5  6
+  6  7  8  9 10 11 12      3  4  5  6  7  8  9      7  8  9 10 11 12 13
+ 13 14 15 16 17 18 19     10 11 12 13 14 15 16     14 15 16 17 18 19 20
+ 20 21 22 23 24 25 26     17 18 19 20 21 22 23     21 22 23 24 25 26 27
+ 27 28 29 30 31           24 25 26 27 28 29 30     28 29 30
+                          31
+         Oct                      Nov                      Dec
+ Su Mo Tu We Th Fr Sa     Su Mo Tu We Th Fr Sa     Su Mo Tu We Th Fr Sa Ho
+           1  2  3  4                        1         1  2  3  4  5  6
+  5  6  7  8  9 10 11      2  3  4  5  6  7  8      7  8  9 10 11 12 13
+ 12 13 14 15 16 17 18      9 10 11 12 13 14 15     14 15 16 17 18 19 20
+ 19 20 21 22 23 24 25     16 17 18 19 20 21 22     21 22 23 24 25 26 27
+ 26 27 28 29 30 31        23 24 25 26 27 28 29     28 29 30 31
+                          30
+*/
 
 static void MakeCalendar( const uint16_t year_, 
                           const  uint8_t num_months_horizontally_, 
@@ -133,7 +196,7 @@ void DateLoop( bool debug, int delta_ )
   LOG( std::endl );
 
   // Exercise the conversion to and from YMD <-> DAYS_SINCE_EPOCH.
-  for ( cal::sys_days doe; // = cal::sys_days( cal::year_month_day( cal::year{ 1968 } / 12 / 29 ) );
+  for ( cal::sys_days doe;
         abs( doe.time_since_epoch( ).count( ) ) != 1500;
         doe = doe + cal::days( delta_ ) )
   {
@@ -189,58 +252,3 @@ void tests( )
   LOG( std::endl );
 #endif
 }
-
-int main( int argc_, char **argv_ )
-{
-  std::cout << "Version: " << version << std::endl;
-
-  if ( argc_ != 2 )
-  {
-    std::cout << "Usage: " << argv_[ 0 ] << " YearNumber" << std::endl;
-    return 1;
-  }
-  else
-  {
-    tests( );
-    int year = atoi( argv_[ 1 ] );
-    MakeCalendar( year, 3, std::cout );
-  }
-
-  return 0;
-}
-
-/*
-Output:
-         Jan                      Feb                      Mar
- Su Mo Tu We Th Fr Sa     Su Mo Tu We Th Fr Sa     Su Mo Tu We Th Fr Sa Ho
-           1  2  3  4                        1                        1
-  5  6  7  8  9 10 11      2  3  4  5  6  7  8      2  3  4  5  6  7  8
- 12 13 14 15 16 17 18      9 10 11 12 13 14 15      9 10 11 12 13 14 15
- 19 20 21 22 23 24 25     16 17 18 19 20 21 22     16 17 18 19 20 21 22
- 26 27 28 29 30 31        23 24 25 26 27 28        23 24 25 26 27 28 29
-                                                   30 31
-         Apr                      May                      Jun
- Su Mo Tu We Th Fr Sa     Su Mo Tu We Th Fr Sa     Su Mo Tu We Th Fr Sa Ho
-        1  2  3  4  5                  1  2  3      1  2  3  4  5  6  7
-  6  7  8  9 10 11 12      4  5  6  7  8  9 10      8  9 10 11 12 13 14
- 13 14 15 16 17 18 19     11 12 13 14 15 16 17     15 16 17 18 19 20 21
- 20 21 22 23 24 25 26     18 19 20 21 22 23 24     22 23 24 25 26 27 28
- 27 28 29 30              25 26 27 28 29 30 31     29 30
-
-         Jul                      Aug                      Sep
- Su Mo Tu We Th Fr Sa     Su Mo Tu We Th Fr Sa     Su Mo Tu We Th Fr Sa Ho
-        1  2  3  4  5                     1  2         1  2  3  4  5  6
-  6  7  8  9 10 11 12      3  4  5  6  7  8  9      7  8  9 10 11 12 13
- 13 14 15 16 17 18 19     10 11 12 13 14 15 16     14 15 16 17 18 19 20
- 20 21 22 23 24 25 26     17 18 19 20 21 22 23     21 22 23 24 25 26 27
- 27 28 29 30 31           24 25 26 27 28 29 30     28 29 30
-                          31
-         Oct                      Nov                      Dec
- Su Mo Tu We Th Fr Sa     Su Mo Tu We Th Fr Sa     Su Mo Tu We Th Fr Sa Ho
-           1  2  3  4                        1         1  2  3  4  5  6
-  5  6  7  8  9 10 11      2  3  4  5  6  7  8      7  8  9 10 11 12 13
- 12 13 14 15 16 17 18      9 10 11 12 13 14 15     14 15 16 17 18 19 20
- 19 20 21 22 23 24 25     16 17 18 19 20 21 22     21 22 23 24 25 26 27
- 26 27 28 29 30 31        23 24 25 26 27 28 29     28 29 30 31
-                          30
-*/
