@@ -28,6 +28,17 @@
 // Leap Day (if needed) is between day 29 of June and between Saturday of June
 // and Sunday of Sol.
 
+#define SDEBUG 1
+
+#if defined(SDEBUG) && SDEBUG == 1
+
+#define CONSTDATA
+#define CONSTCD11
+#define CONSTCD14
+#define NOEXCEPT
+
+#else
+
 #if defined(_MSC_VER) && (!defined(__clang__) || (_MSC_VER < 1910))
 // MSVC
 #  ifndef _SILENCE_CXX17_UNCAUGHT_EXCEPTION_DEPRECATION_WARNING
@@ -65,6 +76,8 @@
 #  define CONSTCD11 constexpr
 #  define CONSTCD14
 #  define NOEXCEPT noexcept
+#endif
+
 #endif
 
 #define LOG( x ) { if ( debug ) { std::cout << x; } }
@@ -3246,7 +3259,7 @@ operator/(const month_weekday_last& mwdl, int y) NOEXCEPT
     return year(y) / mwdl;
 }
 
-inline constexpr auto month_name( const ifc::month& m_ )
+inline CONSTCD14 auto month_name( const ifc::month& m_ )
 {
   switch ( static_cast< unsigned >( m_ ) )
   {
