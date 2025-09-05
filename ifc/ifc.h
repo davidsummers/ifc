@@ -1464,6 +1464,9 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const weekday& wd)
     case 6:
         os << "Sat";
         break;
+    case 7:
+        os << "Hol";
+        break;
     default:
         os << static_cast<unsigned>(wd) << " is not a valid weekday";
         break;
