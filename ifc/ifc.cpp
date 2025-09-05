@@ -19,10 +19,10 @@
 */
 
 #if 0
-std::string version = "std::chrono";
+std::string version = "Gregorian";
 namespace cal   = std::chrono;
 #else
-std::string version = "ifc";
+std::string version = "IFC";
 namespace cal   = ifc;
 #endif
 
@@ -65,7 +65,7 @@ static void MakeCalendar( const uint16_t year_,
     // FIXME: I think a better way is to use the last month and/or last day and compare with that
     // but I will do that in the future.
     unsigned dayNum = static_cast< unsigned >( date2.day( ) );
-    if ( dayNum == 29 && version == "ifc" )
+    if ( dayNum == 29 && version == "IFC" )
     {
       --wn;
     }
