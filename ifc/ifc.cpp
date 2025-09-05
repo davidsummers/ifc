@@ -81,8 +81,10 @@ static void MakeCalendar( const uint16_t year_,
     std::string weekStr = wk_dates % fn::foldl( std::string( left_pad_amt, ' ' ),
     [ ]( std::string retWk_, const date_t &d_ )
     {
+      auto date = cal::year_month_day{ d_ };
+      unsigned day = static_cast< unsigned >( date.day( ) );
       return std::move( retWk_ )
-        + " " + std::format( "{0:%e}", d_ );
+        + " " + std::format( "{:2}", day );
     } );
 
     return { cal::year_month_day{ first }.month( ), weekStr };
