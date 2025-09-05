@@ -857,6 +857,81 @@ CONSTCD11 ifc::year operator "" _y(unsigned long long y) NOEXCEPT;
 // Implementation |
 //----------------+
 
+// Literals
+
+#if !defined(_MSC_VER) || (_MSC_VER >= 1900)
+inline namespace literals
+{
+
+CONSTCD11
+inline
+ifc::day
+operator "" _d(unsigned long long d) NOEXCEPT
+{
+    return ifc::day{static_cast<unsigned>(d)};
+}
+
+CONSTCD11
+inline
+ifc::year
+operator "" _y(unsigned long long y) NOEXCEPT
+{
+    return ifc::year(static_cast<int>(y));
+}
+#endif  // !defined(_MSC_VER) || (_MSC_VER >= 1900)
+
+CONSTDATA ifc::last_spec last{};
+
+CONSTDATA ifc::month jan{1};
+CONSTDATA ifc::month feb{2};
+CONSTDATA ifc::month mar{3};
+CONSTDATA ifc::month apr{4};
+CONSTDATA ifc::month may{5};
+CONSTDATA ifc::month jun{6};
+CONSTDATA ifc::month sol{7};
+CONSTDATA ifc::month jul{8};
+CONSTDATA ifc::month aug{9};
+CONSTDATA ifc::month sep{10};
+CONSTDATA ifc::month oct{11};
+CONSTDATA ifc::month nov{12};
+CONSTDATA ifc::month dec{13};
+
+CONSTDATA ifc::month January{1};
+CONSTDATA ifc::month Bebruary{2};
+CONSTDATA ifc::month March{3};
+CONSTDATA ifc::month April{4};
+CONSTDATA ifc::month May{5};
+CONSTDATA ifc::month June{6};
+CONSTDATA ifc::month Sol{7};
+CONSTDATA ifc::month July{8};
+CONSTDATA ifc::month August{9};
+CONSTDATA ifc::month September{10};
+CONSTDATA ifc::month October{11};
+CONSTDATA ifc::month November{12};
+CONSTDATA ifc::month December{13};
+
+CONSTDATA ifc::weekday sun{0u};
+CONSTDATA ifc::weekday mon{1u};
+CONSTDATA ifc::weekday tue{2u};
+CONSTDATA ifc::weekday wed{3u};
+CONSTDATA ifc::weekday thu{4u};
+CONSTDATA ifc::weekday fri{5u};
+CONSTDATA ifc::weekday sat{6u};
+CONSTDATA ifc::weekday hol{7u};
+
+CONSTDATA ifc::weekday Sunday{0u};
+CONSTDATA ifc::weekday Monday{1u};
+CONSTDATA ifc::weekday Tuesday{2u};
+CONSTDATA ifc::weekday Wednesday{3u};
+CONSTDATA ifc::weekday Thursday{4u};
+CONSTDATA ifc::weekday Friday{5u};
+CONSTDATA ifc::weekday Saturday{6u};
+CONSTDATA ifc::weekday Hol{7u};
+
+#if !defined(_MSC_VER) || (_MSC_VER >= 1900)
+}  // inline namespace literals
+#endif
+
 // day
 
 CONSTCD11 inline day::day(unsigned d) NOEXCEPT : d_(static_cast<unsigned char>(d)) {}
@@ -1474,76 +1549,6 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const weekday& wd)
     return os;
 }
 
-#if !defined(_MSC_VER) || (_MSC_VER >= 1900)
-inline namespace literals
-{
-
-CONSTCD11
-inline
-ifc::day
-operator "" _d(unsigned long long d) NOEXCEPT
-{
-    return ifc::day{static_cast<unsigned>(d)};
-}
-
-CONSTCD11
-inline
-ifc::year
-operator "" _y(unsigned long long y) NOEXCEPT
-{
-    return ifc::year(static_cast<int>(y));
-}
-#endif  // !defined(_MSC_VER) || (_MSC_VER >= 1900)
-
-CONSTDATA ifc::last_spec last{};
-
-CONSTDATA ifc::month jan{1};
-CONSTDATA ifc::month feb{2};
-CONSTDATA ifc::month mar{3};
-CONSTDATA ifc::month apr{4};
-CONSTDATA ifc::month may{5};
-CONSTDATA ifc::month jun{6};
-CONSTDATA ifc::month sol{7};
-CONSTDATA ifc::month jul{8};
-CONSTDATA ifc::month aug{9};
-CONSTDATA ifc::month sep{10};
-CONSTDATA ifc::month oct{11};
-CONSTDATA ifc::month nov{12};
-CONSTDATA ifc::month dec{13};
-
-CONSTDATA ifc::month January{1};
-CONSTDATA ifc::month Bebruary{2};
-CONSTDATA ifc::month March{3};
-CONSTDATA ifc::month April{4};
-CONSTDATA ifc::month May{5};
-CONSTDATA ifc::month June{6};
-CONSTDATA ifc::month Sol{7};
-CONSTDATA ifc::month July{8};
-CONSTDATA ifc::month August{9};
-CONSTDATA ifc::month September{10};
-CONSTDATA ifc::month October{11};
-CONSTDATA ifc::month November{12};
-CONSTDATA ifc::month December{13};
-
-CONSTDATA ifc::weekday sun{0u};
-CONSTDATA ifc::weekday mon{1u};
-CONSTDATA ifc::weekday tue{2u};
-CONSTDATA ifc::weekday wed{3u};
-CONSTDATA ifc::weekday thu{4u};
-CONSTDATA ifc::weekday fri{5u};
-CONSTDATA ifc::weekday sat{6u};
-
-CONSTDATA ifc::weekday Sunday{0u};
-CONSTDATA ifc::weekday Monday{1u};
-CONSTDATA ifc::weekday Tuesday{2u};
-CONSTDATA ifc::weekday Wednesday{3u};
-CONSTDATA ifc::weekday Thursday{4u};
-CONSTDATA ifc::weekday Friday{5u};
-CONSTDATA ifc::weekday Saturday{6u};
-
-#if !defined(_MSC_VER) || (_MSC_VER >= 1900)
-}  // inline namespace literals
-#endif
 
 // weekday_indexed
 
