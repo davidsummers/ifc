@@ -2503,7 +2503,8 @@ year_month_day::from_days( days dayNum_ ) NOEXCEPT
     const bool leapYear = yr.is_leap( );
     LOG( "Year: " << currentYear << ", LeapYear: " << leapYear << std:: endl );
     auto const residual = dayPoint % DaysPerYear;
-    LOG( "Residual (only used to find offset for constant): " << residual << std::endl );
+    // Only used to find offset for constant.
+    LOG( "Residual: " << residual << std::endl );
 
     // Calculate currentCycleDelta of dayNum_ offset to LeapYearCycle by
     // adding days to year offset from previous Leap Year.
@@ -2530,12 +2531,12 @@ year_month_day::from_days( days dayNum_ ) NOEXCEPT
     assert( d0 >= 0 && d0 <= DaysPerMonth ); // Some months can have 1 more day (End of Year and Leap Day).
 
     // Adjust month.
-    auto const ma = doy ==
-      ( DaysPerYear - 1 ) ? m0 - 1 : // End of Year?
+    auto const ma =
+      doy == ( DaysPerYear - 1 ) ? m0 - 1 : // End of Year?
       doy == LeapDay && leapYear ? m0 - 1 : // LeapYear and LeapDay?
       m0;
 
-    //Adjust day.
+    // Adjust day.
     auto const da =
       doy == ( DaysPerYear - 1 ) ? DaysPerMonth : // End of Year?
       doy == LeapDay && leapYear ? DaysPerMonth : // LeapYear and LeapDay?
