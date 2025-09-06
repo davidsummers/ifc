@@ -2339,7 +2339,7 @@ year_month_day::to_days() const NOEXCEPT
 {
     const bool debug = false;
 
-    auto const yr = ifc::year( y_ );
+    // auto const yr = ifc::year( y_ );
     auto const y = static_cast< int >( y_ );
     auto const m = static_cast< unsigned >( m_ );
     auto const d = static_cast< unsigned >( d_ );
