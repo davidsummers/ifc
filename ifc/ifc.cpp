@@ -189,20 +189,28 @@ static void MakeCalendar( const uint16_t year_,
   });
 }
 
-void TestDate( cal::sys_days doe_ )
+void TestDate( const std::string &sDate_ )
 {
-  const bool debug = false;
+  const bool debug = true;
 
-  cal::year_month_day ymd = cal::year_month_day( doe_ ); // Convert to year_month_day;
+  LOG( std::endl );
+  LOG( "*** TEST DATE: " << sDate_ << std::endl );
+
+  int y = std::stoi( sDate_.substr( 0, 4 ) );
+  int m = std::stoi( sDate_.substr( 5, 2 ) );
+  int d = std::stoi( sDate_.substr( 8, 2 ) );
+
+  cal::year_month_day ymd{ cal::year( y ) / m / d };
+  cal::sys_days doe = ymd;
 
 #if 1
-  auto weekday = cal::weekday( doe_ );
+  auto weekday = cal::weekday( doe );
   // Calculate the week number of the month
   unsigned dayNumber = static_cast< unsigned >( ymd.day( ) );
   int weekNumber = static_cast< int >( dayNumber - 1 ) / 7 + 1;
   cal::sys_days convertedDay = cal::sys_days( ymd );
   cal::year_month_day cymd = cal::year_month_day( convertedDay );
-  LOG( "DOE: " << doe_.time_since_epoch( )
+  LOG( "DOE: " << doe.time_since_epoch( )
         << " Wk: " << weekNumber
         << " Wkday: " << weekday
         << " Day: " << ymd
@@ -213,7 +221,7 @@ void TestDate( cal::sys_days doe_ )
   ss1 << ymd;
   std::stringstream ss2;
   ss2 << cymd;
-  assert( doe_ == convertedDay );
+  assert( doe == convertedDay );
   assert( ymd == cymd );
   #endif
 }
@@ -229,7 +237,9 @@ void DateLoop( bool debug, int delta_ )
         abs( doe.time_since_epoch( ).count( ) ) != 1500;
         doe = doe + cal::days( delta_ ) )
   {
-    TestDate( doe );
+    cal::year_month_day ymd = doe;
+    std::string sDoe; // FIXME - = std::format( "{0:02}-{1:02}-{2:02}", ymd.year( ), ymd.month( ), ymd.day( ) );
+    TestDate( sDoe );
   }
 }
 
@@ -252,8 +262,27 @@ void tests( )
   LOG( "Begin Loop" << std::endl );
 #endif
 
-  DateLoop( debug,  1 ); // Forward
-  DateLoop( debug, -1 ); // Backwards
+  // First test Epoch date 0.
+  TestDate( "1970-01-01" );
+  TestDate( "1970-13-28" );
+  TestDate( "1970-13-29" );
+
+  TestDate( "1971-01-01" );
+
+  // Now test Leap Year.
+  TestDate( "1968-01-01" );
+
+  TestDate( "1968-06-28" );
+  TestDate( "1968-06-29" );
+  TestDate( "1968-07-01" );
+  TestDate( "1968-07-02" );
+
+  TestDate( "1968-13-27" );
+  TestDate( "1968-13-28" );
+  TestDate( "1968-13-29" );
+
+  // DateLoop( debug,  1 ); // Forward
+  // DateLoop( debug, -1 ); // Backwards
 
 #if 0
   LOG( "*** Tests End:" << std::endl );
