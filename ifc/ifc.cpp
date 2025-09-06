@@ -38,8 +38,11 @@ static void MakeCalendar( const uint16_t year_,
                           const  uint8_t num_months_horizontally_, 
                           std::ostream &ostr_ );
 
-greg::year_month_day ConvertToGregorian( const std::string date_ );
-ifc::year_month_day ConvertToIFC( const std::string date_ );
+greg::year_month_day ConvertToGrego( const std::string date_ );
+ifc::year_month_day  ConvertToIFC(   const std::string date_ );
+
+void ConvertDateToGreg( const std::string & );
+void ConvertDateToIFC(  const std::string & );
 
 void tests( );
 
@@ -53,13 +56,44 @@ int main( int argc_, char **argv_ )
 {
   std::cout << "Version: " << version << std::endl;
 
-  if ( argc_ != 2 )
+  tests( ); // Run the tests.
+
+  if ( argc_ < 2 )
   {
     usage( );
   }
 
-  tests( );
-  uint16_t year = static_cast< uint16_t >( atoi( argv_[ 1 ] ) );
+  bool dateSet = false;
+  uint16_t year = 0;
+
+  for ( int i = 1; i < argc_; ++i )
+  {
+    std::string parm = argv_[ i ];
+
+    if ( parm == "--to-ifc" && ( i + 1 ) < argc_ )
+    {
+      std::string param1 = argv_[ i + 1 ];
+      ConvertDateToIFC( param1 );
+      return 0;
+    }
+    else if ( parm == "--to-greg" && ( i + 1 ) < argc_ )
+    {
+      std::string param1 = argv_[ i + 1 ];
+      ConvertDateToGreg( param1 );
+      return 0;
+    }
+
+    if ( !dateSet )
+    {
+      dateSet = true;
+      year = static_cast< uint16_t >( atoi( parm.c_str( ) ) );
+      continue;
+    }
+
+    std::cerr << "Error: Unknown parameter: " << parm << std::endl;
+    usage( );
+  }
+
   MakeCalendar( year, 3, std::cout );
 
   return 0;
@@ -329,6 +363,16 @@ void DateLoop( const std::string& startDate_, const int count_, const int delta_
   }
 }
 
+void ConvertDateToGreg( [[maybe_unused]] const std::string& date_ )
+{
+
+}
+
+void ConvertDateToIFC( [[maybe_unused]] const std::string& date_ )
+{
+
+}
+
 void tests( )
 {
   bool debug = false;
@@ -381,6 +425,11 @@ void tests( )
 
   DateLoop( "1970-01-01", 1500,  1, debug ); // Forward
   DateLoop( "1970-01-01", 1500, -1, debug ); // Backwards
+
+#if 0
+  DateCompareLoop( "2018-01-01", 1500, 1, debug ); // Non-Leap Year. 
+  DateCompareLoop( "2024-01-01", 1500, 1, debug ); // Leap year.
+#endif
 
   LOG( "*** Tests End:" << std::endl );
   LOG( std::endl );
