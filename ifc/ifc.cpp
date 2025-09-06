@@ -208,14 +208,14 @@ void TestDate( const std::string &sDate_ )
   // Calculate the week number of the month
   unsigned dayNumber = static_cast< unsigned >( ymd.day( ) );
   int weekNumber = static_cast< int >( dayNumber - 1 ) / 7 + 1;
-  cal::sys_days fromDay = cal::sys_days( ymd );
-  cal::year_month_day toDay = cal::year_month_day( fromDay );
+  cal::sys_days toDay = cal::sys_days( ymd );
+  cal::year_month_day fromDay = cal::year_month_day( toDay );
   LOG( "DOE: " << doe.time_since_epoch( )
         << " Wk: " << weekNumber
         << " Wkday: " << weekday
         << " Day: " << ymd
-        << " FromDay: " << fromDay.time_since_epoch( ).count( ) 
-        << " ToDay: " << toDay
+        << " FromDay: " << fromDay 
+        << " ToDay: " << toDay.time_since_epoch( ).count( )
         << std::endl );
   std::stringstream ss1;
   ss1 << ymd;
