@@ -58,6 +58,8 @@ int main( int argc_, char **argv_ )
 /*
 Output for: Gregorian 1970
 
+                                     1970
+
          Jan                      Feb                      Mar
  Su Mo Tu We Th Fr Sa     Su Mo Tu We Th Fr Sa     Su Mo Tu We Th Fr Sa Ho
            1  2  3  4                        1                        1
@@ -91,6 +93,52 @@ Output for: Gregorian 1970
  26 27 28 29 30 31        23 24 25 26 27 28 29     28 29 30 31
                           30
 */
+
+/*
+Output for: IFC 2025
+
+                                     2025
+
+        January                  February                 March
+ Su Mo Tu We Th Fr Sa Ho  Su Mo Tu We Th Fr Sa Ho  Su Mo Tu We Th Fr Sa Ho
+  1  2  3  4  5  6  7      1  2  3  4  5  6  7      1  2  3  4  5  6  7
+  8  9 10 11 12 13 14      8  9 10 11 12 13 14      8  9 10 11 12 13 14
+ 15 16 17 18 19 20 21     15 16 17 18 19 20 21     15 16 17 18 19 20 21
+ 22 23 24 25 26 27 28     22 23 24 25 26 27 28     22 23 24 25 26 27 28
+
+
+        April                    May                      June
+ Su Mo Tu We Th Fr Sa Ho  Su Mo Tu We Th Fr Sa Ho  Su Mo Tu We Th Fr Sa Ho
+  1  2  3  4  5  6  7      1  2  3  4  5  6  7      1  2  3  4  5  6  7
+  8  9 10 11 12 13 14      8  9 10 11 12 13 14      8  9 10 11 12 13 14
+ 15 16 17 18 19 20 21     15 16 17 18 19 20 21     15 16 17 18 19 20 21
+ 22 23 24 25 26 27 28     22 23 24 25 26 27 28     22 23 24 25 26 27 28
+
+
+        Sol                      July                     August
+ Su Mo Tu We Th Fr Sa Ho  Su Mo Tu We Th Fr Sa Ho  Su Mo Tu We Th Fr Sa Ho
+  1  2  3  4  5  6  7      1  2  3  4  5  6  7      1  2  3  4  5  6  7
+  8  9 10 11 12 13 14      8  9 10 11 12 13 14      8  9 10 11 12 13 14
+ 15 16 17 18 19 20 21     15 16 17 18 19 20 21     15 16 17 18 19 20 21
+ 22 23 24 25 26 27 28     22 23 24 25 26 27 28     22 23 24 25 26 27 28
+
+
+        September                October                  November
+ Su Mo Tu We Th Fr Sa Ho  Su Mo Tu We Th Fr Sa Ho  Su Mo Tu We Th Fr Sa Ho
+  1  2  3  4  5  6  7      1  2  3  4  5  6  7      1  2  3  4  5  6  7
+  8  9 10 11 12 13 14      8  9 10 11 12 13 14      8  9 10 11 12 13 14
+ 15 16 17 18 19 20 21     15 16 17 18 19 20 21     15 16 17 18 19 20 21
+ 22 23 24 25 26 27 28     22 23 24 25 26 27 28     22 23 24 25 26 27 28
+
+
+        December
+ Su Mo Tu We Th Fr Sa Ho
+  1  2  3  4  5  6  7
+  8  9 10 11 12 13 14
+ 15 16 17 18 19 20 21
+ 22 23 24 25 26 27 28 29
+*/
+
 
 static void MakeCalendar( const uint16_t year_, 
                           const  uint8_t num_months_horizontally_, 
