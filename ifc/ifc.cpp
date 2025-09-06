@@ -314,9 +314,11 @@ void tests( )
   LOG( "Weekday = " << weekday << std::endl );
  
   LOG( std::endl );
-  LOG( "Begin Loop" << std::endl );
+  LOG( "*** Begin Loop Tests" << std::endl );
 #endif
+
 #if 0
+  // Individual tests.
 
   // First test Epoch date 0.
   TestDate( "1970-01-01" );
@@ -327,28 +329,28 @@ void tests( )
   TestDate( "1971-01-01" );
 
   // Now test Leap Year.
-  TestDate( "1968-01-01" );
-#endif
 
-#if 0
+  // Beginning of year.
+  TestDate( "1968-01-01" );
+
+  // Middle of year at Leap Day.
   TestDate( "1968-06-28" );
   TestDate( "1968-06-29" );
   TestDate( "1968-07-01" );
   TestDate( "1968-07-02" );
 
+  // End of year.
   TestDate( "1968-13-27" );
   TestDate( "1968-13-28" );
   TestDate( "1968-13-29" );
 #endif
 
   DateLoop( "1968-01-01", 1500,  1, debug ); // Forward
-  DateLoop( "1968-01-01", 1500,  1, debug ); // Forward
+  DateLoop( "1968-01-01", 1500, -1, debug ); // Backware
 
   DateLoop( "1970-01-01", 1500,  1, debug ); // Forward
   DateLoop( "1970-01-01", 1500, -1, debug ); // Backwards
 
-#if 0
   LOG( "*** Tests End:" << std::endl );
   LOG( std::endl );
-#endif
 }
