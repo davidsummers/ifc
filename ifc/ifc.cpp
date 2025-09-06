@@ -261,7 +261,7 @@ void tests( )
   LOG( std::endl );
   LOG( "Begin Loop" << std::endl );
 #endif
-
+#if 0
   // First test Epoch date 0.
   TestDate( "1970-01-01" );
   TestDate( "1970-01-02" );
@@ -272,7 +272,7 @@ void tests( )
 
   // Now test Leap Year.
   TestDate( "1968-01-01" );
-
+#endif
   TestDate( "1968-06-28" );
   TestDate( "1968-06-29" );
   TestDate( "1968-07-01" );

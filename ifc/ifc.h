@@ -2336,31 +2336,59 @@ year_month_day::operator-=(const years& y) NOEXCEPT
 
 CONSTCD14
 inline
+int convertYMD2Tp( int y_, unsigned m_, unsigned d_ )
+{
+    const bool debug = false;
+
+    auto const yearDays = ( y_ - EpochYear ) * DaysPerYear;
+    auto const monthDays = ( m_ - 1 ) * DaysPerMonth;
+    auto const days = ( d_ - 1 );
+
+    int const tp = yearDays + monthDays + days;
+
+    LOG( ""
+         << "TP: " << tp
+         << " = YearDays: " << yearDays
+         << " + MonthDays: " << monthDays
+         << " + Days: " << days
+         << std::endl );
+
+    return tp;
+}
+
+CONSTCD14
+inline
 days
 year_month_day::to_days() const NOEXCEPT
 {
     const bool debug = false;
 
-    // auto const yr = ifc::year( y_ );
     auto const y = static_cast< int >( y_ );
     auto const m = static_cast< unsigned >( m_ );
     auto const d = static_cast< unsigned >( d_ );
+
     LOG( std::endl );
     LOG( "to_days: " << y_ << "-" << m << "-" << d_ << std::endl );
-    // const bool leapYear = ifc::year( y ).is_leap( );
-    auto const yearDays = ( y - EpochYear ) * DaysPerYear;
-    auto const monthDays = ( m - 1 ) * DaysPerMonth;
-    int const tp = yearDays + monthDays + ( d - 1 );
-    LOG( ""
-         << "TP: " << tp
-         << " = YearDays: " << yearDays
-         << " + MonthDays: " << monthDays
-         << " + Days: " << d
-         << std::endl );
-    
-    LOG( "Out: " << tp << std::endl );
+
+    const bool leapYear = ifc::year( y ).is_leap( );
+    const int tp0 = convertYMD2Tp( y, 1, 1 ); // Time Point 0 at first of year.
+    const int tp = convertYMD2Tp( y, m, d );  // Current Time Point.
+    const int doy = tp - tp0; // Figure out doy from difference between now and first of year.
+    assert( doy >= 0 && doy <= DaysPerYear );
+    const bool act = doy >= LeapDay && m == 7 && leapYear; // Activate extra LeapDay?
+    const int tpOut = act ? tp + 1 : tp;
+
+    LOG( "Out: " << tpOut
+          << ", TP: " << tp
+          << ", TP0: " << tp0
+          << ", ACT: " << act
+          << ", LeapYear: " << leapYear
+          << ", LeapDay: " << LeapDay
+          << ", DOY: " << doy
+          << std::endl );
     LOG( std::endl );
-    return days{ tp };
+
+    return days{ tpOut };
 }
 
 CONSTCD14
@@ -2511,6 +2539,7 @@ year_month_day::from_days( days dayNum_ ) NOEXCEPT
     auto const da =
       doy == ( DaysPerYear - 1 ) ? DaysPerMonth : // End of Year?
       doy == LeapDay && leapYear ? DaysPerMonth : // LeapYear and LeapDay?
+      doy >  LeapDay && leapYear ? d0 - 1       : // After LeapYear and LeapDay.
       d0;
 
     // Finally, output year, month, day, changing month and day to 1-based values.
