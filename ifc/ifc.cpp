@@ -226,26 +226,33 @@ void TestDate( const std::string &sDate_ )
   #endif
 }
 
-void DateLoop( bool debug, int delta_ )
+void DateLoop( const std::string& startDate_, const int count_, const int delta_, const bool debug )
 {
   LOG( std::endl );
   LOG( "DateLoop Delta: " << delta_ << std::endl );
   LOG( std::endl );
 
+  int y = std::stoi( startDate_.substr( 0, 4 ) );
+  int m = std::stoi( startDate_.substr( 5, 2 ) );
+  int d = std::stoi( startDate_.substr( 8, 2 ) );
+
   // Exercise the conversion to and from YMD <-> DAYS_SINCE_EPOCH.
-  for ( cal::sys_days doe;
-        abs( doe.time_since_epoch( ).count( ) ) != 1500;
+  for ( cal::sys_days doe = cal::year_month_day{ cal::year( y ) / m / d };
+        abs( doe.time_since_epoch( ).count( ) ) != count_;
         doe = doe + cal::days( delta_ ) )
   {
     cal::year_month_day ymd = doe;
-    std::string sDoe; // FIXME - = std::format( "{0:02}-{1:02}-{2:02}", ymd.year( ), ymd.month( ), ymd.day( ) );
+    std::string ys = std::format( "{:04}", static_cast< int >(      ymd.year( )  ) );
+    std::string ms = std::format( "{:02}", static_cast< unsigned >( ymd.month( ) ) );
+    std::string ds = std::format( "{:02}", static_cast< unsigned >( ymd.day( )   ) );
+    std::string sDoe = ys + "-" + ms + "-" + ds;
     TestDate( sDoe );
   }
 }
 
 void tests( )
 {
-  // bool debug = false;
+  bool debug = false;
 #if 0
   LOG( "*** Tests Begin:" << std::endl );
   auto day0 = std::chrono::year_month_day( std::chrono::year( 1970 ), std::chrono::month( 1 ), std::chrono::day( 1 ) );
@@ -273,6 +280,8 @@ void tests( )
   // Now test Leap Year.
   TestDate( "1968-01-01" );
 #endif
+
+#if 0
   TestDate( "1968-06-28" );
   TestDate( "1968-06-29" );
   TestDate( "1968-07-01" );
@@ -281,9 +290,13 @@ void tests( )
   TestDate( "1968-13-27" );
   TestDate( "1968-13-28" );
   TestDate( "1968-13-29" );
+#endif
 
-  // DateLoop( debug,  1 ); // Forward
-  // DateLoop( debug, -1 ); // Backwards
+  // DateLoop( "1968-01-01", 1500,  1, debug ); // Forward
+  DateLoop( "1968-07-27", 1500,  1, debug ); // Forward
+
+  // DateLoop( "1970-01-01", 1500,  1, debug ); // Forward
+  // DateLoop( "1970-01-01", 1500, -1, debug ); // Backwards
 
 #if 0
   LOG( "*** Tests End:" << std::endl );
