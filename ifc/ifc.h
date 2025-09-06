@@ -1408,7 +1408,7 @@ weekday::weekday_from_days(int z) NOEXCEPT
     const unsigned weekday = static_cast< unsigned >( ymd.day( ) ) / DaysPerMonth;
     const unsigned wAdjust{ ymd.month( ) == ifc::December && static_cast< unsigned >( ymd.day( ) ) == 29 ?
       static_cast< unsigned >( ifc::Hol ) : weekday };
-    return wAdjust;
+    return static_cast< char >( wAdjust );
 }
 
 CONSTCD11

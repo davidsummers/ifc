@@ -48,7 +48,7 @@ int main( int argc_, char **argv_ )
   else
   {
     tests( );
-    int year = atoi( argv_[ 1 ] );
+    uint16_t year = static_cast< uint16_t >( atoi( argv_[ 1 ] ) );
     MakeCalendar( year, 3, std::cout );
   }
 
@@ -245,7 +245,7 @@ void DateLoop( bool debug, int delta_ )
 
 void tests( )
 {
-  bool debug = false;
+  // bool debug = false;
 #if 0
   LOG( "*** Tests Begin:" << std::endl );
   auto day0 = std::chrono::year_month_day( std::chrono::year( 1970 ), std::chrono::month( 1 ), std::chrono::day( 1 ) );

@@ -324,7 +324,7 @@ namespace impl
             throw exception{};
         }
 
-#if 0 // MSVC 19.15 does not support noreturn
+#if _MSC_VER > 1915 // MSVC 19.15 does not support noreturn
         template<typename T>            
         [[ noreturn ]] operator T() const
         {
