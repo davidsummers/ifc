@@ -72,17 +72,31 @@ int main( int argc_, char **argv_ )
   {
     std::string parm = argv_[ i ];
 
-    if ( parm == "--to-ifc" && ( i + 1 ) < argc_ )
+    if ( parm == "--to-ifc" )
     {
-      std::string param1 = argv_[ i + 1 ];
-      ConvertDateToIFC( param1 );
-      return 0;
+      if ( ( i + 1 ) < argc_ )
+      {
+        std::cout << "Converting to IFC." << std::endl;
+        std::string param1 = argv_[ i + 1 ];
+        ConvertDateToIFC( param1 );
+        return 0;
+      }
+
+      std::cerr << "Error: Missing parameter for --to-ifc" << std::endl;
+      usage( );
     }
-    else if ( parm == "--to-greg" && ( i + 1 ) < argc_ )
+    else if ( parm == "--to-greg" )
     {
-      std::string param1 = argv_[ i + 1 ];
-      ConvertDateToGreg( param1 );
-      return 0;
+      if ( ( i + 1 ) < argc_ )
+      {
+        std::cout << "Converting to Gregorian." << std::endl;
+        std::string param1 = argv_[ i + 1 ];
+        ConvertDateToGreg( param1 );
+        return 0;
+      }
+
+      std::cerr << "Error: Missing parameter for --to-greg" << std::endl;
+      usage( );
     }
 
     if ( !dateSet )
