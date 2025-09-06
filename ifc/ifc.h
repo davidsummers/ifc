@@ -118,6 +118,8 @@ const int MonthsPerYear = 13;
 
 const int WeeksPerMonth = 4;
 
+const int LeapDay = 6 * DaysPerMonth + 1 - 1; // Subtract one to make it 0-based.
+
 // durations
 
 using days = std::chrono::duration< int, detail::ratio_multiply< std::ratio< HoursPerDay >, std::chrono::hours::period > >;
@@ -2345,6 +2347,7 @@ year_month_day::to_days() const NOEXCEPT
     auto const d = static_cast< unsigned >( d_ );
     LOG( std::endl );
     LOG( "to_days: " << y_ << "-" << m << "-" << d_ << std::endl );
+    // const bool leapYear = ifc::year( y ).is_leap( );
     auto const yearDays = ( y - EpochYear ) * DaysPerYear;
     auto const monthDays = ( m - 1 ) * DaysPerMonth;
     int const totalDays = yearDays + monthDays + ( d - 1 );
@@ -2466,9 +2469,11 @@ year_month_day::from_days( days dayNum_ ) NOEXCEPT
     auto const dayPoint = dayNum_.count() + DaysToEpoch_1970_01_01; // Day 0 = 1970-01-01.
     LOG( "DayPoint = " << dayPoint << std::endl; )
 
-        // Calculate current year.
+    // Calculate current year.
     auto const currentYear = dayPoint / DaysPerYear;
-    LOG( "Year: " << currentYear << std:: endl );
+    const ifc::year yr{ currentYear };
+    const bool leapYear = yr.is_leap( );
+    LOG( "Year: " << currentYear << ", LeapYear: " << leapYear << std:: endl );
     auto const residual = dayPoint % DaysPerYear;
     LOG( "Residual (only used to find offset for constant): " << residual << std::endl );
 
@@ -2497,10 +2502,16 @@ year_month_day::from_days( days dayNum_ ) NOEXCEPT
     assert( d0 >= 0 && d0 <= DaysPerMonth ); // Some months can have 1 more day (End of Year and Leap Day).
 
     // Adjust month.
-    auto const ma = doy == ( DaysPerYear - 1 ) ? m0 - 1 : m0;
+    auto const ma = doy ==
+      ( DaysPerYear - 1 ) ? m0 - 1 : // End of Year?
+      doy == LeapDay && leapYear ? m0 - 1 : // LeapYear and LeapDay?
+      m0;
 
     //Adjust day.
-    auto const da = doy == ( DaysPerYear - 1 ) ? DaysPerMonth : d0;
+    auto const da =
+      doy == ( DaysPerYear - 1 ) ? DaysPerMonth : // End of Year?
+      doy == LeapDay && leapYear ? DaysPerMonth : // LeapYear and LeapDay?
+      d0;
 
     // Finally, output year, month, day, changing month and day to 1-based values.
     auto out = year_month_day{ ifc::year{ currentYear }, ifc::month( ma + 1 ), ifc::day( da + 1 )};
