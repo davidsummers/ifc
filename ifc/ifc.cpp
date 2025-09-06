@@ -174,7 +174,7 @@ static void MakeCalendar( const uint16_t year_,
     cal::year_month_day date2 { d_ };
     auto d1 = cal::local_days( date1 );
     auto d2 = cal::local_days( date2 );
-    int wn = std::chrono::duration_cast< cal::weeks >( d2 - d1 ).count( );
+    int wn = greg::duration_cast< cal::weeks >( d2 - d1 ).count( );
     // If it is the last day of year or leap day then keep it in the same week
     // by reducing the week number.
     // FIXME: I think a better way is to use the last month and/or last day and compare with that
@@ -304,9 +304,9 @@ void tests( )
   bool debug = false;
 #if 0
   LOG( "*** Tests Begin:" << std::endl );
-  auto day0 = std::chrono::year_month_day( std::chrono::year( 1970 ), std::chrono::month( 1 ), std::chrono::day( 1 ) );
+  auto day0 = greg::year_month_day( greg::year( 1970 ), greg::month( 1 ), greg::day( 1 ) );
   LOG( "Day 0 = " << day0 << std::endl );
-  auto convertDays = std::chrono::sys_days( day0 );
+  auto convertDays = greg::sys_days( day0 );
   LOG( "Convert Days = " << convertDays << std::endl );
   LOG( "Convert Days(epoch) = " << convertDays.time_since_epoch( ) << std::endl );
   ifc::year_month_day ifcYmd = ifc::year_month_day( convertDays );
