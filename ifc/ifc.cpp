@@ -32,11 +32,22 @@ namespace cal   = ifc;
 using date_t    = cal::sys_days;
 using dates_t   = std::vector< date_t >;
 
+// Forward Declarations.
+
 static void MakeCalendar( const uint16_t year_, 
                           const  uint8_t num_months_horizontally_, 
                           std::ostream &ostr_ );
 
+greg::year_month_day ConvertToGregorian( const std::string date_ );
+ifc::year_month_day ConvertToIFC( const std::string date_ );
+
 void tests( );
+
+void usage( )
+{
+  std::cout << "Usage: ifc YearNumber" << std::endl;
+  exit( 1 );
+}
 
 int main( int argc_, char **argv_ )
 {
@@ -44,15 +55,12 @@ int main( int argc_, char **argv_ )
 
   if ( argc_ != 2 )
   {
-    std::cout << "Usage: " << argv_[ 0 ] << " YearNumber" << std::endl;
-    return 1;
+    usage( );
   }
-  else
-  {
-    tests( );
-    uint16_t year = static_cast< uint16_t >( atoi( argv_[ 1 ] ) );
-    MakeCalendar( year, 3, std::cout );
-  }
+
+  tests( );
+  uint16_t year = static_cast< uint16_t >( atoi( argv_[ 1 ] ) );
+  MakeCalendar( year, 3, std::cout );
 
   return 0;
 }
@@ -236,6 +244,28 @@ static void MakeCalendar( const uint16_t year_,
       ostr_ << "\n";
     }
   });
+}
+
+greg::year_month_day ConvertToGregorian( const std::string date_ )
+{
+  int y = std::stoi( date_.substr( 0, 4 ) );
+  int m = std::stoi( date_.substr( 5, 2 ) );
+  int d = std::stoi( date_.substr( 8, 2 ) );
+
+  auto gTimePoint = greg::year_month_day( greg::year( y ) / m / d );
+
+  return gTimePoint;
+}
+
+ifc::year_month_day ConvertToIFC( const std::string date_ )
+{
+  int y = std::stoi( date_.substr( 0, 4 ) );
+  int m = std::stoi( date_.substr( 5, 2 ) );
+  int d = std::stoi( date_.substr( 8, 2 ) );
+
+  auto iTimePoint = ifc::year_month_day(  ifc::year(  y ) / m / d );
+
+  return iTimePoint;
 }
 
 void TestDate( const std::string &sDate_ )
