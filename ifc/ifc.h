@@ -2540,7 +2540,7 @@ year_month_day::from_days( days dayNum_ ) NOEXCEPT
     auto const da =
       doy == ( DaysPerYear - 1 ) ? DaysPerMonth : // End of Year?
       doy == LeapDay && leapYear ? DaysPerMonth : // LeapYear and LeapDay?
-      doy >  LeapDay && leapYear ? d0 - 1       : // After LeapYear and LeapDay.
+      doy >  LeapDay && m0 == 6 && leapYear ? d0 - 1       : // After LeapYear and LeapDay.
       d0;
 
     // Finally, output year, month, day, changing month and day to 1-based values.
