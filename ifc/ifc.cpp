@@ -18,10 +18,12 @@
 [  Haskell ](https://github.com/BartoszMilewski/Calendar/blob/master/Main.hs)
 */
 
+namespace greg = std::chrono; // The C++ standard calendar is the Gregorian calendar.
+
 // Select between compiling the IFC or the Gregorian version.
 #if 0
 std::string version = "Gregorian";
-namespace cal   = std::chrono;
+namespace cal   = greg;
 #else
 std::string version = "IFC";
 namespace cal   = ifc;
