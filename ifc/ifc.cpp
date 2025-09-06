@@ -152,7 +152,6 @@ static void MakeCalendar( const uint16_t year_,
   const int yearLength = 4;
 
   std::cout << std::string( (lineLength - yearLength ) / 2, ' ' ) << year_ << std::endl;
-  std::cout << std::endl;
   
   fn::seq( [ year_, myDate = cal::sys_days{ cal::year{ year_ } / cal::January / 1 } ] ( ) mutable
   {
