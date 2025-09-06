@@ -264,6 +264,7 @@ void tests( )
 
   // First test Epoch date 0.
   TestDate( "1970-01-01" );
+  TestDate( "1970-01-02" );
   TestDate( "1970-13-28" );
   TestDate( "1970-13-29" );
 
