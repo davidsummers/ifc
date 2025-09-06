@@ -46,9 +46,11 @@ void ConvertDateToIFC(  const std::string & );
 
 void tests( );
 
+// Code
+
 void usage( )
 {
-  std::cout << "Usage: ifc YearNumber" << std::endl;
+  std::cout << "Usage: ifc [ --to-greg DATE ] | [ --to-ifc DATE ] | [ YearNumber ]" << std::endl;
   exit( 1 );
 }
 
@@ -86,6 +88,16 @@ int main( int argc_, char **argv_ )
     if ( !dateSet )
     {
       dateSet = true;
+      std::string yString = argv_[ i ];
+      for ( unsigned idx = 0; idx < yString.size( ); ++idx )
+      {
+        if ( yString[ idx ] < '0' || yString[ idx ] > '9' )
+        {
+          std::cerr << "Error: Numeric parse error. The year should have digits 0-9." << std::endl;
+          usage( );
+        }
+      }
+
       year = static_cast< uint16_t >( atoi( parm.c_str( ) ) );
       continue;
     }
