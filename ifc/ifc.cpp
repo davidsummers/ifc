@@ -191,7 +191,7 @@ static void MakeCalendar( const uint16_t year_,
 
 void TestDate( const std::string &sDate_ )
 {
-  const bool debug = true;
+  const bool debug = false;
 
   LOG( std::endl );
   LOG( "*** TEST DATE: " << sDate_ << std::endl );
@@ -269,6 +269,7 @@ void tests( )
   LOG( "Begin Loop" << std::endl );
 #endif
 #if 0
+
   // First test Epoch date 0.
   TestDate( "1970-01-01" );
   TestDate( "1970-01-02" );
@@ -292,11 +293,11 @@ void tests( )
   TestDate( "1968-13-29" );
 #endif
 
-  // DateLoop( "1968-01-01", 1500,  1, debug ); // Forward
-  DateLoop( "1968-07-27", 1500,  1, debug ); // Forward
+  DateLoop( "1968-01-01", 1500,  1, debug ); // Forward
+  DateLoop( "1968-01-01", 1500,  1, debug ); // Forward
 
-  // DateLoop( "1970-01-01", 1500,  1, debug ); // Forward
-  // DateLoop( "1970-01-01", 1500, -1, debug ); // Backwards
+  DateLoop( "1970-01-01", 1500,  1, debug ); // Forward
+  DateLoop( "1970-01-01", 1500, -1, debug ); // Backwards
 
 #if 0
   LOG( "*** Tests End:" << std::endl );
