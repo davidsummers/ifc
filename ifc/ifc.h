@@ -2350,17 +2350,17 @@ year_month_day::to_days() const NOEXCEPT
     // const bool leapYear = ifc::year( y ).is_leap( );
     auto const yearDays = ( y - EpochYear ) * DaysPerYear;
     auto const monthDays = ( m - 1 ) * DaysPerMonth;
-    int const totalDays = yearDays + monthDays + ( d - 1 );
+    int const tp = yearDays + monthDays + ( d - 1 );
     LOG( ""
-         << "TotalDays: " << totalDays
+         << "TP: " << tp
          << " = YearDays: " << yearDays
          << " + MonthDays: " << monthDays
          << " + Days: " << d
          << std::endl );
     
-    LOG( "Out: " << totalDays << std::endl );
+    LOG( "Out: " << tp << std::endl );
     LOG( std::endl );
-    return days{ totalDays };
+    return days{ tp };
 }
 
 CONSTCD14
