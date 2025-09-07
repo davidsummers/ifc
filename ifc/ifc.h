@@ -1406,11 +1406,18 @@ inline
 unsigned char
 weekday::weekday_from_days(int z) NOEXCEPT
 {
-    const ifc::year_month_day ymd = sys_days{ ifc::year{ EpochYear } / 1 / 1 } + days( z );
-    const unsigned weekday = static_cast< unsigned >( ymd.day( ) ) / DaysPerMonth;
-    const unsigned wAdjust{ ymd.month( ) == ifc::December && static_cast< unsigned >( ymd.day( ) ) == 29 ?
-      static_cast< unsigned >( ifc::Hol ) : weekday };
-    return static_cast< char >( wAdjust );
+    auto const wd = static_cast< unsigned char >( static_cast< unsigned >(
+        z >=  0 ? ( z - 5 ) % DaysPerWeek
+                : ( z - 4 ) % DaysPerWeek + (DaysPerWeek - 1) ) );
+
+    const ifc::year_month_day epoch( ifc::year( EpochYear ) / 1 / 1 );
+    const ifc::sys_days day1 = epoch;
+    const ifc::sys_days day2 = day1 + days( z );
+    const ifc::year_month_day cur = day2;
+
+    [[maybe_unused]] auto const wda = ( cur.year( ).is_leap( ) ? wd : wd + 6 ) % DaysPerWeek;
+
+    return static_cast< char >( wda );
 }
 
 CONSTCD11
