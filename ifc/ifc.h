@@ -2543,7 +2543,7 @@ year_month_day::from_days( days dayNum_ ) NOEXCEPT
       d0;
 
     // Finally, output year, month, day, changing month and day to 1-based values.
-    auto out = year_month_day{ ifc::year{ currentYear }, ifc::month( ma + 1 ), ifc::day( da + 1 )};
+    auto const out = year_month_day{ ifc::year{ currentYear }, ifc::month( ma + 1 ), ifc::day( da + 1 )};
     LOG( "Out: " << out << std::endl );
     LOG( std::endl );
     return out;
