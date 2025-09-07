@@ -377,11 +377,33 @@ void DateLoop( const std::string& startDate_, const int count_, const int delta_
   int m = std::stoi( startDate_.substr( 5, 2 ) );
   int d = std::stoi( startDate_.substr( 8, 2 ) );
 
+  bool first = true;
+  cal::sys_days last;
+
   // Exercise the conversion to and from YMD <-> DAYS_SINCE_EPOCH.
   for ( cal::sys_days doe = cal::year_month_day{ cal::year( y ) / m / d };
         abs( doe.time_since_epoch( ).count( ) ) != count_;
         doe = doe + cal::days( delta_ ) )
   {
+    if ( first )
+    {
+      first = false;
+    }
+    else
+    {
+      auto delta = doe - last;
+      
+      if ( delta_ >= 1 )
+      {
+        assert( delta == cal::days( 1 ) );
+      }
+      else
+      {
+        assert( delta == cal::days( -1 ) );
+      }
+    }
+
+    last = doe;
     cal::year_month_day ymd = doe;
     std::string ys = std::format( "{:04}", static_cast< int >(      ymd.year( )  ) );
     std::string ms = std::format( "{:02}", static_cast< unsigned >( ymd.month( ) ) );
