@@ -249,7 +249,8 @@ static void MakeCalendar( const uint16_t year_,
     // FIXME: I think a better way is to use the last month and/or last day and compare with that
     // but I will do that in the future.
     unsigned dayNum = static_cast< unsigned >( date2.day( ) );
-    if ( dayNum == 29 && version == "IFC" )
+    if ( ( dayNum == 29 && version == "IFC" ) ||
+         ( ( dayNum == 7 || dayNum == 14 || dayNum == 21 || dayNum == 28 ) && date2.month( ) == cal::sol && date2.year( ).is_leap( ) ) )
     {
       --wn;
     }
@@ -263,7 +264,7 @@ static void MakeCalendar( const uint16_t year_,
     auto first = wk_dates.front( );
     auto firstDate = cal::year_month_day{ first };
     auto weekDay = cal::weekday{ firstDate };
-    auto index = weekDay.c_encoding( );
+    auto index = weekDay.c_encoding( ) - ( firstDate.year( ).is_leap( ) && firstDate.month( ) == ifc::sol ? 1 : 0 );
     const auto left_pad_amt = size_t( 3 * index );
 #if 0
     std::cout << "WeekDateFront: " << firstDate <<
