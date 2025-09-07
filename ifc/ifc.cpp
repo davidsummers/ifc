@@ -331,9 +331,9 @@ ifc::year_month_day ConvertToIFC( const std::string date_ )
   return iTimePoint;
 }
 
-void TestDate( const std::string &sDate_ )
+void TestDate( const std::string &sDate_, const unsigned weekDay_ )
 {
-  const bool debug = false;
+  const bool debug = true;
 
   LOG( std::endl );
   LOG( "*** TEST DATE: " << sDate_ << std::endl );
@@ -354,6 +354,7 @@ void TestDate( const std::string &sDate_ )
   cal::year_month_day fromDay = cal::year_month_day( toDay );
   LOG( "DOE: " << doe.time_since_epoch( )
         << ", Wk: " << weekNumber
+        << ", EWday: " << weekDay_
         << ", Wkday: " << weekday
         << ", Day: " << ymd
         << ", FromDay: " << fromDay 
@@ -365,6 +366,7 @@ void TestDate( const std::string &sDate_ )
   ss2 << toDay;
   assert( doe == fromDay );
   assert( ymd == toDay );
+  assert( weekDay_ == weekday.c_encoding( ) );
   #endif
 }
 
@@ -382,23 +384,19 @@ void DateLoop( const std::string& startDate_, const int count_, const int delta_
 
   auto delta = cal::days( delta_ );
 
+  cal::sys_days doe = cal::year_month_day{ cal::year( y ) / m / d };
+  unsigned int nWeekDay = cal::weekday( doe ).c_encoding( );
+
   // Exercise the conversion to and from YMD <-> DAYS_SINCE_EPOCH.
-  for ( cal::sys_days doe = cal::year_month_day{ cal::year( y ) / m / d };
+  for ( ;
         abs( doe.time_since_epoch( ).count( ) ) != count_;
-        doe = doe + cal::days( delta_ ) )
+        doe = doe + cal::days( delta_ ), nWeekDay = ++nWeekDay % 7 )
   {
     if ( last.has_value( ) )
     {
       auto diff = cal::days( doe - last.value( ) );
-      
-      if ( delta_ >= 1 )
-      {
-        assert( diff == delta );
-      }
-      else
-      {
-        assert( diff == delta );
-      }
+    
+      delta_ >= 1 ? assert( diff == delta ) : assert( diff == delta );
     }
 
     last = doe;
@@ -407,7 +405,7 @@ void DateLoop( const std::string& startDate_, const int count_, const int delta_
     std::string ms = std::format( "{:02}", static_cast< unsigned >( ymd.month( ) ) );
     std::string ds = std::format( "{:02}", static_cast< unsigned >( ymd.day( )   ) );
     std::string sDoe = ys + "-" + ms + "-" + ds;
-    TestDate( sDoe );
+    TestDate( sDoe, nWeekDay );
   }
 }
 
