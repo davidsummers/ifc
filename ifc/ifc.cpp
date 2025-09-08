@@ -39,7 +39,7 @@ static void MakeCalendar( const uint16_t year_,
                           const  uint8_t num_months_horizontally_, 
                           std::ostream &ostr_ );
 
-greg::year_month_day ConvertToGrego( const std::string date_ );
+greg::year_month_day ConvertToGreg( const std::string date_ );
 ifc::year_month_day  ConvertToIFC(   const std::string date_ );
 
 void ConvertDateToGreg( const std::string & );
