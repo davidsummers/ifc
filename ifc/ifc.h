@@ -7,6 +7,7 @@
 #include <cassert>
 #include <chrono>
 #include <format>
+#include <tuple>
 
 // This implements the "Internional Fixed Calendar":
 //
@@ -1403,23 +1404,97 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const year& y)
 
 // weekday
 
+// Calculate MonthDay from DOY.
+
+// Calculate the Day-of-Year as a 0-based number in the range 0 - DaysPerYear.
+CONSTCD14
+inline
+std::tuple< int, int >
+CalculateDoyYear( days dayNum_ ) NOEXCEPT
+{
+    const bool debug = false;
+  
+    // Calculate dayPoint from epoch.
+    auto const dayPoint = dayNum_.count() + DaysToEpoch_1970_01_01; // Day 0 = 1970-01-01.
+    LOG( "DayPoint = " << dayPoint << std::endl; )
+    
+    // Calculate current year.
+    auto const currentYear = dayPoint / DaysPerYear;
+
+    [[maybe_unused]] auto const residual = dayPoint % DaysPerYear;
+    // Only used to find offset for constant.
+    LOG( "Residual: " << residual << std::endl );
+    
+    // Calculate currentCycleDelta of dayNum_ offset to LeapYearCycle by
+    // adding days to year offset from previous Leap Year.
+    auto const currentCycleDelta =
+        dayNum_.count( ) + ( EpochYear - EpochPrevLeapYear ) * DaysPerYear;
+    
+    auto const currentCycleDeltaAdj = currentCycleDelta < 0
+    ? currentCycleDelta + DaysPerYear * ( EpochPrevLeapYear - currentYear )
+    : currentCycleDelta;
+    
+    LOG( "CurrentCycleDelta: " << currentCycleDelta << ", CurrntCycleDeltaAdj: " << currentCycleDeltaAdj << std::endl );
+    
+    // Calculate day of Year.
+    auto const doy = currentCycleDeltaAdj % DaysPerYear;
+  
+    LOG( "DOY: " << doy );
+  
+    return { doy, currentYear };
+}
+
 CONSTCD11
 inline
 unsigned char
 weekday::weekday_from_days(int z) NOEXCEPT
 {
-    auto const wd = static_cast< unsigned char >( static_cast< unsigned >(
-        z >=  0 ? ( z - 5 ) % DaysPerWeek
-                : ( z - 4 ) % DaysPerWeek + (DaysPerWeek - 1) ) );
+    [[maybe_unused]] const bool debug = false;
 
-    const ifc::year_month_day epoch( ifc::year( EpochYear ) / 1 / 1 );
-    const ifc::sys_days day1 = epoch;
-    const ifc::sys_days day2 = day1 + days( z );
-    const ifc::year_month_day cur = day2;
+    // auto const ymd{ year_month_day{ days( z ) };
 
-    [[maybe_unused]] auto const wda = ( cur.year( ).is_leap( ) ? wd : wd + 6 ) % DaysPerWeek;
+    auto const [ doy, currentYear ] = CalculateDoyYear( ifc::days( z ) );
 
-    return static_cast< char >( wda );
+#if 0
+    // Calculate dayPoint from epoch.
+    auto const dayPoint = z + DaysToEpoch_1970_01_01; // Day 0 = 1970-01-01.
+    LOG( "DayPoint = " << dayPoint << std::endl; )
+
+    // Calculate current year.
+    auto const currentYear = dayPoint / DaysPerYear;
+    const ifc::year yr{ currentYear };
+    const bool leapYear = yr.is_leap( );
+    LOG( "Year: " << currentYear << ", LeapYear: " << leapYear << std:: endl );
+
+//    auto const monthDay = CalculateMonthDay( doy );
+
+    auto const m0 = doy / DaysPerMonth;
+    LOG( "Month: " << m0 << std::endl );
+    assert( m0 >= 0 && m0 <= MonthsPerYear ); // Some years can have one more month (End of Year).
+    
+    auto const d0 = doy - ( m0 * DaysPerMonth );
+    LOG( "Day: " << d0 << std::endl );
+    assert( d0 >= 0 && d0 <= DaysPerMonth ); // Some months can have 1 more day (End of Year and Leap Day).
+
+    // Adjust month.
+    auto const ma =
+      doy == ( DaysPerYear - 1 ) ? m0 - 1 : // End of Year?
+      doy == LeapDay && leapYear ? m0 - 1 : // LeapYear and LeapDay?
+      m0;
+
+    // Adjust day.
+    auto const da =
+      doy == ( DaysPerYear - 1 ) ? DaysPerMonth : // End of Year?
+      doy == LeapDay && leapYear ? DaysPerMonth : // LeapYear and LeapDay?
+      doy >  LeapDay && m0 == 6 && leapYear ? d0 - 1       : // After LeapYear and LeapDay.
+      d0;
+#endif
+
+    // Finally, do the weekday calculation.
+    auto const wd = doy == LeapDay || doy == DaysPerYear ? SpecialDay :
+                    doy % DaysPerWeek;
+
+    return static_cast< char >( wd );
 }
 
 CONSTCD11
@@ -2505,28 +2580,13 @@ year_month_day::from_days( days dayNum_ ) NOEXCEPT
     auto const dayPoint = dayNum_.count() + DaysToEpoch_1970_01_01; // Day 0 = 1970-01-01.
     LOG( "DayPoint = " << dayPoint << std::endl; )
 
-    // Calculate current year.
-    auto const currentYear = dayPoint / DaysPerYear;
+    // Calculate day of Year.
+    auto const [ doy, currentYear ] = CalculateDoyYear( dayNum_ );
+
     const ifc::year yr{ currentYear };
     const bool leapYear = yr.is_leap( );
     LOG( "Year: " << currentYear << ", LeapYear: " << leapYear << std:: endl );
-    auto const residual = dayPoint % DaysPerYear;
-    // Only used to find offset for constant.
-    LOG( "Residual: " << residual << std::endl );
 
-    // Calculate currentCycleDelta of dayNum_ offset to LeapYearCycle by
-    // adding days to year offset from previous Leap Year.
-    auto const currentCycleDelta =
-        dayNum_.count( ) + ( EpochYear - EpochPrevLeapYear ) * DaysPerYear;
-
-    auto const currentCycleDeltaAdj = currentCycleDelta < 0
-        ? currentCycleDelta + DaysPerYear * ( EpochPrevLeapYear - currentYear )
-        : currentCycleDelta;
-
-    LOG( "CurrentCycleDelta: " << currentCycleDelta << ", CurrntCycleDeltaAdj: " << currentCycleDeltaAdj << std::endl );
-
-    // Calculate day of Year.
-    auto const doy = currentCycleDeltaAdj % DaysPerYear;
     LOG( "DOY: " << doy << std::endl );
     assert( doy >= 0 && doy <= DaysPerYear );
 
