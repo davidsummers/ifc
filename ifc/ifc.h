@@ -112,6 +112,8 @@ const int DaysPerMonth = 28;
 
 const int DaysPerWeek = 7;
 
+const unsigned SpecialDay = 7; // This is the ifc::hol or ifc::Hol
+
 const int HoursPerDay = 24;
 
 const int MonthsPerYear = 13;
@@ -1442,7 +1444,7 @@ CONSTCD14 inline weekday& weekday::operator++() NOEXCEPT {if (++wd_ == DaysPerWe
 CONSTCD14 inline weekday weekday::operator++(int) NOEXCEPT {auto tmp(*this); ++(*this); return tmp;}
 CONSTCD14 inline weekday& weekday::operator--() NOEXCEPT {if (wd_-- == 0) wd_ = (DaysPerWeek - 1); return *this;}
 CONSTCD14 inline weekday weekday::operator--(int) NOEXCEPT {auto tmp(*this); --(*this); return tmp;}
-CONSTCD11 inline unsigned weekday::c_encoding() const NOEXCEPT { return wd_ % DaysPerWeek; }
+CONSTCD11 inline unsigned weekday::c_encoding() const NOEXCEPT { return wd_ == SpecialDay ? SpecialDay : wd_ % DaysPerWeek; } // Don't change ifc:hol, otherwise, set to modulo days of the week.
 
 CONSTCD14
 inline
