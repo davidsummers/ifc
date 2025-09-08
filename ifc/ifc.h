@@ -1410,7 +1410,7 @@ inline
 std::tuple< int, int, bool, int >
 CalculateDoyYear( days dayNum_ ) NOEXCEPT
 {
-    const bool debug = true;
+    const bool debug = false;
   
     // Calculate dayPoint from epoch.
     auto const dayPoint = dayNum_.count() + DaysToEpoch_1970_01_01; // Day 0 = 1970-01-01.
@@ -1453,9 +1453,7 @@ inline
 unsigned char
 weekday::weekday_from_days(int z) NOEXCEPT
 {
-    const bool debug = true;
-
-    // auto const ymd{ year_month_day{ days( z ) };
+    const bool debug = false;
 
     auto const [ doy, currentYear, leapYear, leapDayAdjust ] = CalculateDoyYear( ifc::days( z ) );
 
