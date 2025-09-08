@@ -331,7 +331,7 @@ ifc::year_month_day ConvertToIFC( const std::string date_ )
   return iTimePoint;
 }
 
-void TestDate( const std::string &sDate_, const unsigned weekDay_ )
+void TestDate( const std::string &sDate_, const unsigned expectedWeekDay_ )
 {
   const bool debug = true;
 
@@ -354,7 +354,7 @@ void TestDate( const std::string &sDate_, const unsigned weekDay_ )
   cal::year_month_day fromDay = cal::year_month_day( toDay );
   LOG( "DOE: " << doe.time_since_epoch( )
         << ", Wk: " << weekNumber
-        << ", EWday: " << weekDay_
+        << ", EWday: " << expectedWeekDay_
         << ", Wkday: " << weekday
         << ", Day: " << ymd
         << ", FromDay: " << fromDay 
@@ -366,7 +366,7 @@ void TestDate( const std::string &sDate_, const unsigned weekDay_ )
   ss2 << toDay;
   assert( doe == fromDay );
   assert( ymd == toDay );
-  assert( weekDay_ == weekday.c_encoding( ) );
+  assert( expectedWeekDay_ == weekday.c_encoding( ) );
   #endif
 }
 
