@@ -411,6 +411,7 @@ void DateLoop( const std::string& startDate_, const int count_, const int delta_
     if ( ymd.day( ) == ifc::day( 29 ) && version == "IFC" )
     {
       TestDate( sDoe, 7 ); // Special "hol" day in between Saturday and Sunday.
+      nWeekDay = 0; // After the special day then the next day is Sunday.
     }
     else
     {
