@@ -1404,15 +1404,13 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const year& y)
 
 // weekday
 
-// Calculate MonthDay from DOY.
-
 // Calculate the Day-of-Year as a 0-based number in the range 0 - DaysPerYear and the year and leap year.
 CONSTCD14
 inline
 std::tuple< int, int, bool, int >
 CalculateDoyYear( days dayNum_ ) NOEXCEPT
 {
-    const bool debug = false;
+    const bool debug = true;
   
     // Calculate dayPoint from epoch.
     auto const dayPoint = dayNum_.count() + DaysToEpoch_1970_01_01; // Day 0 = 1970-01-01.
@@ -1455,7 +1453,7 @@ inline
 unsigned char
 weekday::weekday_from_days(int z) NOEXCEPT
 {
-    [[maybe_unused]] const bool debug = false;
+    const bool debug = true;
 
     // auto const ymd{ year_month_day{ days( z ) };
 
@@ -1469,10 +1467,13 @@ weekday::weekday_from_days(int z) NOEXCEPT
     auto const doya = ( doy - leapDayAdjust ) % DaysPerYear;
 
     // Finally, do the weekday calculation.
-    auto const wd = leapYear && doy == LeapDay ? SpecialDay :
+    auto const wd = !leapYear && doy == ( DaysPerYear - 1 ) ? SpecialDay :
+                    leapYear && doy == LeapDay ? SpecialDay :
                     leapYear && doy == ( DaysPerYear - 1 ) ? SpecialDay :
-                    doya != doy ? doya % DaysPerWeek : // Use doya instead of doy.
+                    leapYear && doya != doy ? doya % DaysPerWeek : // Use doya instead of doy.
                     doy % DaysPerWeek; // Use doy.
+
+    LOG( "WeekDay: " << wd << std::endl );
 
     return static_cast< char >( wd );
 }
