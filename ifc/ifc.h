@@ -1459,10 +1459,6 @@ weekday::weekday_from_days(int z) NOEXCEPT
 
     auto const [ doy, currentYear, leapYear, leapDayAdjust ] = CalculateDoyYear( ifc::days( z ) );
 
-    // Calculate dayPoint from epoch.
-    [[maybe_unused]] auto const dayPoint = z + DaysToEpoch_1970_01_01; // Day 0 = 1970-01-01.
-    LOG( "DayPoint = " << dayPoint << std::endl; )
-
     // Day of year affected by number of leap years, so add that in and then limit it to 0 - 365.
     auto const doya = ( doy - leapDayAdjust ) % DaysPerYear;
 
