@@ -390,7 +390,7 @@ void DateLoop( const std::string& startDate_, const int count_, const int delta_
   // Exercise the conversion to and from YMD <-> DAYS_SINCE_EPOCH.
   for ( ;
         abs( doe.time_since_epoch( ).count( ) ) != count_;
-        doe = doe + cal::days( delta_ ), nWeekDay = ++nWeekDay % 7 )
+        doe = doe + cal::days( delta_ ) )
   {
     if ( last.has_value( ) )
     {
@@ -401,11 +401,22 @@ void DateLoop( const std::string& startDate_, const int count_, const int delta_
 
     last = doe;
     cal::year_month_day ymd = doe;
+
     std::string ys = std::format( "{:04}", static_cast< int >(      ymd.year( )  ) );
     std::string ms = std::format( "{:02}", static_cast< unsigned >( ymd.month( ) ) );
     std::string ds = std::format( "{:02}", static_cast< unsigned >( ymd.day( )   ) );
+
     std::string sDoe = ys + "-" + ms + "-" + ds;
-    TestDate( sDoe, nWeekDay );
+
+    if ( ymd.day( ) == ifc::day( 29 ) && version == "IFC" )
+    {
+      TestDate( sDoe, 7 ); // Special "hol" day in between Saturday and Sunday.
+    }
+    else
+    {
+      TestDate( sDoe, nWeekDay );
+      nWeekDay = ++nWeekDay % 7;
+    }
   }
 }
 
