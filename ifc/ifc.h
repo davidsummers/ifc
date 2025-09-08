@@ -1406,20 +1406,23 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const year& y)
 
 // Calculate MonthDay from DOY.
 
-// Calculate the Day-of-Year as a 0-based number in the range 0 - DaysPerYear.
+// Calculate the Day-of-Year as a 0-based number in the range 0 - DaysPerYear and the year and leap year.
 CONSTCD14
 inline
-std::tuple< int, int >
+std::tuple< int, int, bool >
 CalculateDoyYear( days dayNum_ ) NOEXCEPT
 {
     const bool debug = false;
   
     // Calculate dayPoint from epoch.
     auto const dayPoint = dayNum_.count() + DaysToEpoch_1970_01_01; // Day 0 = 1970-01-01.
-    LOG( "DayPoint = " << dayPoint << std::endl; )
+    LOG( "CalculateDoyYear: DayPoint = " << dayPoint << std::endl; )
     
     // Calculate current year.
     auto const currentYear = dayPoint / DaysPerYear;
+    const ifc::year yr{ currentYear };
+    const bool leapYear = yr.is_leap( );
+    LOG( "Year: " << currentYear << ", LeapYear: " << leapYear << std:: endl );
 
     [[maybe_unused]] auto const residual = dayPoint % DaysPerYear;
     // Only used to find offset for constant.
@@ -1441,7 +1444,7 @@ CalculateDoyYear( days dayNum_ ) NOEXCEPT
   
     LOG( "DOY: " << doy );
   
-    return { doy, currentYear };
+    return { doy, currentYear, leapYear };
 }
 
 CONSTCD11
@@ -1453,21 +1456,13 @@ weekday::weekday_from_days(int z) NOEXCEPT
 
     // auto const ymd{ year_month_day{ days( z ) };
 
-    auto const [ doy, currentYear ] = CalculateDoyYear( ifc::days( z ) );
+    auto const [ doy, currentYear, leapYear ] = CalculateDoyYear( ifc::days( z ) );
 
-#if 0
     // Calculate dayPoint from epoch.
-    auto const dayPoint = z + DaysToEpoch_1970_01_01; // Day 0 = 1970-01-01.
+    [[maybe_unused]] auto const dayPoint = z + DaysToEpoch_1970_01_01; // Day 0 = 1970-01-01.
     LOG( "DayPoint = " << dayPoint << std::endl; )
 
-    // Calculate current year.
-    auto const currentYear = dayPoint / DaysPerYear;
-    const ifc::year yr{ currentYear };
-    const bool leapYear = yr.is_leap( );
-    LOG( "Year: " << currentYear << ", LeapYear: " << leapYear << std:: endl );
-
-//    auto const monthDay = CalculateMonthDay( doy );
-
+#if 0
     auto const m0 = doy / DaysPerMonth;
     LOG( "Month: " << m0 << std::endl );
     assert( m0 >= 0 && m0 <= MonthsPerYear ); // Some years can have one more month (End of Year).
@@ -2581,11 +2576,7 @@ year_month_day::from_days( days dayNum_ ) NOEXCEPT
     LOG( "DayPoint = " << dayPoint << std::endl; )
 
     // Calculate day of Year.
-    auto const [ doy, currentYear ] = CalculateDoyYear( dayNum_ );
-
-    const ifc::year yr{ currentYear };
-    const bool leapYear = yr.is_leap( );
-    LOG( "Year: " << currentYear << ", LeapYear: " << leapYear << std:: endl );
+    auto const [ doy, currentYear, leapYear ] = CalculateDoyYear( dayNum_ );
 
     LOG( "DOY: " << doy << std::endl );
     assert( doy >= 0 && doy <= DaysPerYear );
