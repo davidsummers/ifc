@@ -396,7 +396,7 @@ void DateLoop( const std::string& startDate_, const int count_, const int delta_
     {
       auto diff = cal::days( doe - last.value( ) );
     
-      delta_ >= 1 ? assert( diff == delta ) : assert( diff == delta );
+      delta_ > 0 ? assert( diff == delta ) : assert( diff == delta );
     }
 
     last = doe;
@@ -411,12 +411,14 @@ void DateLoop( const std::string& startDate_, const int count_, const int delta_
     if ( ymd.day( ) == ifc::day( 29 ) && version == "IFC" )
     {
       TestDate( sDoe, 7 ); // Special "hol" day in between Saturday and Sunday.
-      nWeekDay = 0; // After the special day then the next day is Sunday.
+      nWeekDay = delta_ > 0 ? 0 : 6; // After the special day then the next day is Sunday for delta_ > 0 else Saturday.
     }
     else
     {
       TestDate( sDoe, nWeekDay );
-      nWeekDay = ++nWeekDay % 7;
+      int nd = delta_ > 0 ? 1 : 6; // Next day, either add 1 for +delta or 6 for -delta is the same as subtracting 1 in modulo aritmetic.
+      nWeekDay = nWeekDay + nd;
+      nWeekDay = nWeekDay % 7; 
     }
   }
 }
