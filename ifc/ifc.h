@@ -2421,25 +2421,23 @@ year_month_day::to_days() const NOEXCEPT
 {
     const bool debug = false;
 
-    auto const y = static_cast< int >( y_ );
-    auto const m = static_cast< unsigned >( m_ );
-    auto const d = static_cast< unsigned >( d_ );
+    auto const y1 = static_cast< int >( y_ );      // 1-based
+    auto const m1 = static_cast< unsigned >( m_ ); // 1-based
+    auto const d1 = static_cast< unsigned >( d_ ); // 1-based
 
     LOG( std::endl );
-    LOG( "to_days: " << y_ << "-" << m << "-" << d_ << std::endl );
+    LOG( "to_days: " << y1 << "-" << m1 << "-" << d1 << std::endl );
 
-    const bool leapYear = ifc::year( y ).is_leap( );
-    const int tp0 = convertYMD2Tp( y, 1, 1 ); // Time Point 0 at first of year.
-    const int tp = convertYMD2Tp( y, m, d );  // Current Time Point.
+    const bool leapYear = ifc::year( y1 ).is_leap( );
+    const int tp0 = convertYMD2Tp( y1, 1, 1 ); // Time Point 0 at first of year.
+    const int tp = convertYMD2Tp( y1, m1, d1 );  // Current Time Point.
     const int doy = tp - tp0; // Figure out doy from difference between now and first of year.
     assert( doy >= 0 && doy <= DaysPerYear );
-    const bool act = doy >= LeapDay && m == 7 && leapYear; // Activate extra LeapDay?
-    const int tpOut = act ? tp + 1 : tp;
+    const int tpOut = leapYear && doy >= LeapDay && m1 >= 7 ? tp + 1 : tp; // Add an extra day to time point after leap day occurs.
 
     LOG( "Out: " << tpOut
           << ", TP: " << tp
           << ", TP0: " << tp0
-          << ", ACT: " << act
           << ", LeapYear: " << leapYear
           << ", LeapDay: " << LeapDay
           << ", DOY: " << doy
