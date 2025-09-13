@@ -1462,7 +1462,8 @@ weekday::weekday_from_days(int z) NOEXCEPT
 
     // Finally, do the weekday calculation.
     auto const wd = !leapYear && doy == ( DaysPerYear - 1 ) ? SpecialDay : // Non-Leap Year End of Year.
-                    leapYear && doy == ( DaysPerYear - 1 ) ? SpecialDay :  // Leap Year End of Year.
+                    leapYear && doy == ( DaysPerYear - 1 ) ? 6 :  // Leap Year last day of Year.
+                    leapYear && doy == ( DaysPerYear ) ? SpecialDay : // Leap Year Special Day.
                     leapYear && doy == LeapDay ? SpecialDay :              // Leap Year Leap Day.
                     leapYear && doya != doy ? doya % DaysPerWeek : // Use doya instead of doy.
                     doy % DaysPerWeek; // Use doy.
