@@ -2556,33 +2556,66 @@ year_month_day::from_days( days dayNum_ ) NOEXCEPT
 
     // Calculate day of Year.
     auto const [ doy, currentYear, leapYear, leapDayAdjust ] = CalculateDoyYear( dayNum_ );
-
-    LOG( "DOY: " << doy << std::endl );
+    LOG( "DOY: " << doy << ", LeapDayAdjust: " << leapDayAdjust << std::endl );
     assert( doy >= 0 && doy <= DaysPerYear );
 
     auto const m0 = doy / DaysPerMonth;
-    LOG( "Month: " << m0 << std::endl );
     assert( m0 >= 0 && m0 <= MonthsPerYear ); // Some years can have one more month (End of Year).
     
     auto const d0 = doy - ( m0 * DaysPerMonth );
-    LOG( "Day: " << d0 << std::endl );
     assert( d0 >= 0 && d0 <= DaysPerMonth ); // Some months can have 1 more day (End of Year and Leap Day).
 
     // Adjust month.
-    auto const ma =
-      doy == ( DaysPerYear - 1 ) ? m0 - 1 : // End of Year?
-      doy == LeapDay && leapYear ? m0 - 1 : // LeapYear and LeapDay?
-      m0;
+    int m0a;
+    if ( doy == ( DaysPerYear - 1 ) )
+    {
+      m0a = m0 - 1; // End of Year?
+    }
+    else if ( doy == LeapDay && leapYear )
+    {
+      m0a = m0 - 1; // LeapYear and LeapDay?
+    }
+    else if ( leapYear && leapDayAdjust && m0 >= 7 && d0 == 0 )
+    {
+      m0a = m0 - 1; // Adjust month of last day of month after leap Day.
+    } 
+    else
+    {
+      m0a = m0;
+    }
 
     // Adjust day.
-    auto const da =
-      doy == ( DaysPerYear - 1 ) ? DaysPerMonth : // End of Year?
-      doy == LeapDay && leapYear ? DaysPerMonth : // LeapYear and LeapDay?
-      doy >  LeapDay && m0 == 6 && leapYear ? d0 - 1       : // After LeapYear and LeapDay.
-      d0;
+    int d0a;
+      if ( leapYear && doy == ( DaysPerYear - 1 ) )
+      {
+        d0a = DaysPerMonth - 1; // End of Leap Year?
+      }
+      else if ( doy == ( DaysPerYear - 1 ) )
+      {
+        d0a = DaysPerMonth; // End of Year?
+      }
+      else if ( doy == LeapDay && leapYear )
+      {
+        d0a = DaysPerMonth; // LeapYear and LeapDay?
+      }
+      else if ( leapYear && leapDayAdjust && m0 >= 7 && d0 == 0 )
+      {
+        d0a = DaysPerMonth - 1; // Adjust day of last day of month after leap Day. 
+      }
+      else if ( leapYear && leapDayAdjust )
+      {
+        d0a = d0 - 1; // After LeapYear and LeapDay.
+      }
+      else
+      {
+        d0a = d0;
+      }
+
+    LOG( "Month: " << m0 << ", MA: " << m0a << std::endl );
+    LOG( "Day: "   << d0 << ", DA: " << d0a << std::endl );
 
     // Finally, output year, month, day, changing month and day to 1-based values.
-    auto const out = year_month_day{ ifc::year{ currentYear }, ifc::month( ma + 1 ), ifc::day( da + 1 )};
+    auto const out = year_month_day{ ifc::year{ currentYear }, ifc::month( m0a + 1 ), ifc::day( d0a + 1 )};
     LOG( "Out: " << out << std::endl );
     LOG( std::endl );
     return out;
