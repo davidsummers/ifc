@@ -2417,6 +2417,14 @@ int convertYMD2Tp( int y_, unsigned m_, unsigned d_ )
 
 CONSTCD14
 inline
+int
+CountLeaps( int year_ )
+{
+  return year_ / 4 - year_ / 100 + year_ / 400;
+}
+
+CONSTCD14
+inline
 days
 year_month_day::to_days() const NOEXCEPT
 {
@@ -2425,23 +2433,17 @@ year_month_day::to_days() const NOEXCEPT
     auto const y1 = static_cast< int >( y_ );      // 1-based
     auto const m1 = static_cast< unsigned >( m_ ); // 1-based
     auto const d1 = static_cast< unsigned >( d_ ); // 1-based
-
+ 
     LOG( std::endl );
     LOG( "to_days: " << y1 << "-" << m1 << "-" << d1 << std::endl );
 
-    const bool leapYear = ifc::year( y1 ).is_leap( );
-    const int tp0 = convertYMD2Tp( y1, 1, 1 ); // Time Point 0 at first of year.
-    const int tp = convertYMD2Tp( y1, m1, d1 );  // Current Time Point.
-    const int doy = tp - tp0; // Figure out doy from difference between now and first of year.
-    assert( doy >= 0 && doy <= DaysPerYear );
-    const int tpOut = leapYear && doy >= LeapDay && m1 >= 7 ? tp + 1 : tp; // Add an extra day to time point after leap day occurs.
+    int const tp0 = ( y1 - EpochYear ) * DaysPerYear;
+    int const leapsToEpochStart = CountLeaps( EpochYear - 1 );
+    int const leapsToYear = CountLeaps( y1 - 1 );
+    int const numLeapYears = leapsToYear - leapsToEpochStart;
+    int const tpOut = tp0 + numLeapYears + ( m1 - 1 ) * DaysPerMonth + ( d1 - 1 );
 
-    LOG( "Out: " << tpOut
-          << ", TP: " << tp
-          << ", TP0: " << tp0
-          << ", LeapYear: " << leapYear
-          << ", LeapDay: " << LeapDay
-          << ", DOY: " << doy
+    LOG( "TpOut: " << tpOut
           << std::endl );
     LOG( std::endl );
 
