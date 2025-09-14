@@ -372,38 +372,31 @@ void TestDate( const std::string &sDate_, const unsigned expectedWeekDay_ )
   {
     assert( ymd.day( ) == ifc::day( 1 ) || ymd.day( ) == ifc::day(  8 ) || ymd.day( ) == ifc::day( 15 ) || ymd.day( ) == ifc::day( 22 ) );
   }
-
-  if ( weekday == ifc::mon ) // Monday
+  else if ( weekday == ifc::mon ) // Monday
   {
     assert( ymd.day( ) == ifc::day( 2 ) || ymd.day( ) == ifc::day(  9 ) || ymd.day( ) == ifc::day( 16 ) || ymd.day( ) == ifc::day( 23 ) );
   }
-
-  if ( weekday == ifc::tue ) // Tuesday
+  else if ( weekday == ifc::tue ) // Tuesday
   {
     assert( ymd.day( ) == ifc::day( 3 ) || ymd.day( ) == ifc::day( 10 ) || ymd.day( ) == ifc::day( 17 ) || ymd.day( ) == ifc::day( 24 ) );
   }
-
-  if ( weekday == ifc::wed ) // Wednesday
+  else if ( weekday == ifc::wed ) // Wednesday
   {
     assert( ymd.day( ) == ifc::day( 4 ) || ymd.day( ) == ifc::day( 11 ) || ymd.day( ) == ifc::day( 18 ) || ymd.day( ) == ifc::day( 25 ) );
   }
-
-  if ( weekday == ifc::thu ) // Thursday
+  else if ( weekday == ifc::thu ) // Thursday
   {
     assert( ymd.day( ) == ifc::day( 5 ) || ymd.day( ) == ifc::day( 12 ) || ymd.day( ) == ifc::day( 19 ) || ymd.day( ) == ifc::day( 26 ) );
   }
-
-  if ( weekday == ifc::fri ) // Friday
+  else if ( weekday == ifc::fri ) // Friday
   {
     assert( ymd.day( ) == ifc::day( 6 ) || ymd.day( ) == ifc::day( 13 ) || ymd.day( ) == ifc::day( 20 ) || ymd.day( ) == ifc::day( 27 ) );
   }
-
-  if ( weekday == ifc::sat ) // Saturday
+  else if ( weekday == ifc::sat ) // Saturday
   {
     assert( ymd.day( ) == ifc::day( 7 ) || ymd.day( ) == ifc::day( 14 ) || ymd.day( ) == ifc::day( 21 ) || ymd.day( ) == ifc::day( 28 ) );
   }
-
-  if ( weekday == ifc::hol ) // Hol
+  else if ( weekday == ifc::hol ) // Hol
   {
     assert( ymd.day( ) == ifc::day( 29 ) );
   }
