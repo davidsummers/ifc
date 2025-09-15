@@ -65,11 +65,39 @@ December = 13
 # Code
 class YearMonthDay( ):
 #{
-  def __init__( self, year_, month_, day_ ):
+  def __init__( self, year_, month_ = 1, day_ = 1 ):
   #{
+    if ( isinstance( year_, str ) ):
+    #{
+      yearStr = year_
+      year_  = int( yearStr[ 0 :  4 ] )
+      month_ = int( yearStr[ 5 :  7 ] )
+      day_   = int( yearStr[ 9 : 11 ] )
+    #}
+
+    assert( day_   >= 1 and day_   <= ( DaysPerMonth + 1 ) )
+    assert( month_ >= 1 and month_ <= MonthsPerYear )
+
     self.m_year  = year_
     self.m_month = month_
     self.m_day   = day_
+  #}
+
+  def __eq__( self, other_ ):
+  #{
+    return self.m_year  == other_.m_year  and \
+           self.m_month == other_.m_month and \
+           self.m_day   == other_.m_day
+  #}
+
+  def __str__( self ):
+  #{
+    return f"{self.m_year:04d}-{self.m_month:02d}-{self.m_day:02d}"
+  #}
+
+  def __rep__( self ):
+  #{
+    return __str__( self )
   #}
 
   def year( self ):
