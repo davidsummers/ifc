@@ -72,7 +72,7 @@ class YearMonthDay( ):
       yearStr = year_
       year_  = int( yearStr[ 0 :  4 ] )
       month_ = int( yearStr[ 5 :  7 ] )
-      day_   = int( yearStr[ 9 : 11 ] )
+      day_   = int( yearStr[ 8 : 10 ] )
     #}
 
     assert( day_   >= 1 and day_   <= ( DaysPerMonth + 1 ) )
