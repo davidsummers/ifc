@@ -10,11 +10,11 @@ from ifc import ifc
 def TestDate( ymdStr_, expectedDoy_ ):
 #{
   ymd = ifc.YearMonthDay( ymdStr_ )
-  doy = ifc.ToDays( ymd )
+  doe = ifc.ToDays( ymd )
 
-  assert( doy == expectedDoy_ )
+  assert( doe == expectedDoy_ )
 
-  newYmd = ifc.FromDays( doy )
+  newYmd = ifc.FromDays( doe )
 
   if ( newYmd != ymd ):
   #{
