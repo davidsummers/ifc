@@ -167,110 +167,66 @@ def ToDays( ymd_ ):
 #####
 def FromDays( days_since_epoch_ ):
 #{
-  if days_since_epoch_ >= 0:
-  #{
-    year = EpochYear
-    remaining_days = days_since_epoch_
+  year = EpochYear
+  remaining_days = days_since_epoch_
 
+  if ( days_since_epoch_ < 0 ):
+  #{
+    while ( remaining_days < 0 ):
+    #{
+      year -= 1
+      days_in_year = ( DaysPerYear + 1 ) if IsLeapYear( year ) else DaysPerYear
+      remaining_days += days_in_year
+    #}
+  #}
+  else:
+  #{
     # Step 1: Determine the correct year by subtracting days for each year.
     while True:
     #{
-        days_in_current_year = ( DaysPerYear + 1 ) if IsLeapYear( year ) else DaysPerYear
+      days_in_current_year = ( DaysPerYear + 1 ) if IsLeapYear( year ) else DaysPerYear
 
-        if ( remaining_days >= days_in_current_year ):
-        #{
-          remaining_days -= days_in_current_year
-          year += 1
-        #}
-        else:
-        #{
-          break
-        #}
-    #}
-
-    # Step 2: Define month lengths for the determined year.
-    # Base of MonthsPerYear months normally with DaysPerMonth days each month except for last month with one more.
-    month_lengths = [ DaysPerMonth ] * MonthsPerYear
-    month_lengths[ MonthsPerYear - 1 ] = DaysPerMonth + 1
-
-    # The Leap Month month ( 0-based ) has one extra day in a common year ( to make DaysPerMonth + 1 ).
-    if IsLeapYear( year ):
-    #{
-        month_lengths[ ( LeapMonth - 1 ) ] = DaysPerMonth + 1
-    #}
-
-    # Step 3: Determine the month and day from the remaining days.
-    month = 1
-    for days_in_month in month_lengths:
-    #{
-      if remaining_days >= days_in_month:
+      if ( remaining_days >= days_in_current_year ):
       #{
-        remaining_days -= days_in_month
-        month += 1
+        remaining_days -= days_in_current_year
+        year += 1
       #}
       else:
       #{
         break
       #}
     #}
-
-    # The day is the remainder plus one (since days are 1-indexed).
-    day = remaining_days + 1
-    
   #}
-  else: # days_since_epoch_ < 0
+
+  # Step 2: Define month lengths for the determined year.
+  # Base of MonthsPerYear months normally with DaysPerMonth days each month except for last month with one more.
+  month_lengths = [ DaysPerMonth ] * MonthsPerYear
+  month_lengths[ MonthsPerYear - 1 ] = DaysPerMonth + 1
+
+  # The Leap Month month ( 0-based ) has one extra day in a common year ( to make DaysPerMonth + 1 ).
+  if IsLeapYear( year ):
   #{
-    year = EpochYear
-    remaining_days = days_since_epoch_
-
-    # Step 1: Determine the correct year by subtracting days for each year.
-    while True:
-    #{
-        days_in_current_year = ( DaysPerYear + 1 ) if IsLeapYear( year ) else DaysPerYear
-
-        if ( remaining_days <= -days_in_current_year ):
-        #{
-          remaining_days += days_in_current_year
-          year -= 1
-        #}
-        else:
-        #{
-          break
-        #}
-    #}
-
-    # Step 2: Define month lengths for the determined year.
-    # Base of MonthsPerYear months normally with DaysPerMonth days each month except for last month with one more.
-    month_lengths = [ DaysPerMonth ] * MonthsPerYear
-    month_lengths[ MonthsPerYear - 1 ] = DaysPerMonth + 1
-
-    # The Leap Month month ( 0-based ) has one extra day in a common year ( to make DaysPerMonth + 1 ).
-    if IsLeapYear( year ):
-    #{
-        month_lengths[ ( LeapMonth - 1 ) ] = DaysPerMonth + 1
-    #}
-
-    remaining_days = -remaining_days
-
-    # Step 3: Determine the month and day from the remaining days.
-    month = 1
-    for days_in_month in month_lengths:
-    #{
-      if remaining_days >= days_in_month:
-      #{
-        remaining_days -= days_in_month
-        month += 1
-      #}
-      else:
-      #{
-        break
-      #}
-    #}
-
-    # The day is the remainder (1-based).
-    day = remaining_days + 1 if ( remaining_days == 0 ) else remaining_days
+      month_lengths[ ( LeapMonth - 1 ) ] = DaysPerMonth + 1
   #}
 
+  # Step 3: Determine the month and day from the remaining days.
+  month = 1
+  for days_in_month in month_lengths:
+  #{
+    if remaining_days >= days_in_month:
+    #{
+      remaining_days -= days_in_month
+      month += 1
+    #}
+    else:
+    #{
+      break
+    #}
+  #}
+
+  # The day is the remainder plus one (since days are 1-indexed).
+  day = remaining_days + 1
+  
   return YearMonthDay( year, month, day )
 #}
 

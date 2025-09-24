@@ -14,7 +14,7 @@ def TestDate( ymdStr_, expectedDoe_ ):
 
   newYmd = ifc.FromDays( doe )
 
-  # print( f"Checking Expected {ymd} == Actual {newYmd} and Expected DOE {expectedDoe_} == Actual DOE {doe}" )
+  print( f"Checking Expected {ymd} == Actual {newYmd} and Expected DOE {expectedDoe_} == Actual DOE {doe}" )
 
   if ( newYmd != ymd or doe != expectedDoe_ ):
   #{
@@ -63,7 +63,7 @@ def test_basics( ):
 def test_loops( ):
 #{
   DateLoop( "1970-01-01", 1500,  1 )
-  # DateLoop( "1970-01-01", 1500, -1 )
+  DateLoop( "1970-01-01", 1500, -1 )
 #}
 
 #####
