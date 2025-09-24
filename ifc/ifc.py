@@ -170,7 +170,8 @@ def FromDays( days_since_epoch_ ):
   year = EpochYear
   remaining_days = days_since_epoch_
 
-  if ( days_since_epoch_ < 0 ):
+  # Step 1: Determine the correct year by adding or subtracting days for each year.
+  if ( remaining_days < 0 ):
   #{
     while ( remaining_days < 0 ):
     #{
@@ -181,7 +182,6 @@ def FromDays( days_since_epoch_ ):
   #}
   else:
   #{
-    # Step 1: Determine the correct year by subtracting days for each year.
     while True:
     #{
       days_in_current_year = ( DaysPerYear + 1 ) if IsLeapYear( year ) else DaysPerYear
@@ -224,7 +224,7 @@ def FromDays( days_since_epoch_ ):
     #}
   #}
 
-  # The day is the remainder plus one (since days are 1-indexed).
+  # The day is the remainder plus one (since days are 1-based).
   day = remaining_days + 1
   
   return YearMonthDay( year, month, day )
