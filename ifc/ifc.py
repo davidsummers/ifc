@@ -186,15 +186,13 @@ def FromDays( days_since_epoch_ ):
     #{
       days_in_current_year = ( DaysPerYear + 1 ) if IsLeapYear( year ) else DaysPerYear
 
-      if ( remaining_days >= days_in_current_year ):
-      #{
-        remaining_days -= days_in_current_year
-        year += 1
-      #}
-      else:
+      if ( remaining_days < days_in_current_year ):
       #{
         break
       #}
+      
+      remaining_days -= days_in_current_year
+      year += 1
     #}
   #}
 
