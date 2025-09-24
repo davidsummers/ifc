@@ -7,18 +7,19 @@ sys.path.append( "." )
 
 from ifc import ifc
 
-def TestDate( ymdStr_, expectedDoy_ ):
+def TestDate( ymdStr_, expectedDoe_ ):
 #{
   ymd = ifc.YearMonthDay( ymdStr_ )
   doe = ifc.ToDays( ymd )
 
-  assert( doe == expectedDoy_ )
-
   newYmd = ifc.FromDays( doe )
 
-  if ( newYmd != ymd ):
+  # print( f"Checking Expected {ymd} == Actual {newYmd} and Expected DOE {expectedDoe_} == Actual DOE {doe}" )
+
+  if ( newYmd != ymd or doe != expectedDoe_ ):
   #{
-    print( f"Error: {ymd} != {newYmd}" )
+    print( f"Error: Expected {ymd} != Actual {newYmd} or Expected DOE {expectedDoe_} != Actual DOE {doe}" )
+    assert( doe == expectedDoe_ )
     assert( newYmd == ymd )
   #}
 #}
@@ -27,11 +28,11 @@ def DateLoop( startYmd_, count_ = 1500, delta_ = 1 ):
 #{
   startDoy = ifc.ToDays( ifc.YearMonthDay( startYmd_ ) )
 
-  for doy in range( startDoy, startDoy + count_, delta_ ):
+  for doe in range( startDoy, startDoy + count_, delta_ ):
   #{
-    ymd = ifc.FromDays( doy )
+    ymd = ifc.FromDays( doe )
     ymdStr = str( ymd )
-    TestDate( ymdStr, doy )
+    TestDate( ymdStr, doe )
   #}
 #}
 
