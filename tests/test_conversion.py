@@ -28,7 +28,7 @@ def DateLoop( startYmd_, count_ = 1500, delta_ = 1 ):
 #{
   startDoy = ifc.ToDays( ifc.YearMonthDay( startYmd_ ) )
 
-  for doe in range( startDoy, startDoy + count_, delta_ ):
+  for doe in range( startDoy, startDoy + delta_ * count_, delta_ ):
   #{
     ymd = ifc.FromDays( doe )
     ymdStr = str( ymd )
@@ -62,7 +62,8 @@ def test_basics( ):
 
 def test_loops( ):
 #{
-  DateLoop( "1970-01-01", 1500, 1 )
+  DateLoop( "1970-01-01", 1500,  1 )
+  # DateLoop( "1970-01-01", 1500, -1 )
 #}
 
 #####
