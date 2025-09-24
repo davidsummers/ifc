@@ -16,7 +16,7 @@ def TestDate( ymdStr_, expectedDoe_, expectedWeekDay_ ):
 
   weekDay = ifc.WeekDayFromDays( doe )
 
-  print( f"Checking Expected {ymd} == Actual {newYmd} and Expected DOE {expectedDoe_} == Actual DOE {doe} and Expected WeekDay {expectedWeekDay_} == WeekDay {weekDay}" )
+  # print( f"Checking Expected {ymd} == Actual {newYmd} and Expected DOE {expectedDoe_} == Actual DOE {doe} and Expected WeekDay {expectedWeekDay_} == WeekDay {weekDay}" )
 
   if ( newYmd != ymd or doe != expectedDoe_ or weekDay != expectedWeekDay_ ):
   #{
