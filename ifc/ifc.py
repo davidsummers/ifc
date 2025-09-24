@@ -10,7 +10,7 @@ DaysPerMonth = 28
 DaysPerWeek = 7
 DaysPerYear = 365
 DaysToEpoch_1970_01_01 = 719527 - 365 - 112
-EpochPrevLearpYear = 1968
+EpochPrevLeapYear = 1968
 EpochYear = 1970
 LeapMonth = 6
 MonthsPerYear = 13
@@ -165,7 +165,7 @@ def ToDays( ymd_ ):
 #}
 
 #####
-def FromDays( days_since_epoch_ ):
+def CalculateDoyYear( days_since_epoch_ ):
 #{
   year = EpochYear
   remaining_days = days_since_epoch_
@@ -195,6 +195,61 @@ def FromDays( days_since_epoch_ ):
       year += 1
     #}
   #}
+
+  return remaining_days, year
+#}
+
+#####
+def WeekDayFromDays( days_ ):
+#{
+  doy, year = CalculateDoyYear( days_ )
+
+  leapYear = IsLeapYear( year )
+
+  specialDay = False
+
+  leapDay = ( LeapMonth * DaysPerMonth ) # 0-based
+
+  # Check for special days based on the year type.
+  if ( leapYear ):
+  #{
+    if ( doy == leapDay ):  # LeapDay in a leap year.
+    #{
+      specialDay = True
+    #}
+    elif ( doy == ( DaysPerYear ) ): # The last day of a leap year.
+    #{
+      specialDay = True
+    #}
+  #}
+  else: # Not a leap year
+  #{
+    if ( doy == ( DaysPerYear - 1 ) ): # The last day of a normal year.
+    #{
+      specialDay = True
+    #}
+  #}
+
+  # If it's a normal day, calculate the day of the week.
+  # In a leap year, one day (the 60th) is removed from the normal 7-day cycle.
+  # We adjust for this by subtracting 1 for any day after the leap day.
+  effective_day = doy
+  if ( leapYear and doy > leapDay ):
+  #{
+    effective_day -= 1
+  #}
+
+  # Calculate the index for the week_days list.
+  wd = hol if ( specialDay ) else ( effective_day % DaysPerWeek )
+  
+  return wd
+#}
+
+#####
+def FromDays( days_since_epoch_ ):
+#{
+  # Step 1: Determine the correct year by adding or subtracting days for each year.
+  remaining_days, year = CalculateDoyYear( days_since_epoch_ )
 
   # Step 2: Define month lengths for the determined year.
   # Base of MonthsPerYear months normally with DaysPerMonth days each month except for last month with one more.
