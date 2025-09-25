@@ -2462,7 +2462,8 @@ year_month_day::to_days() const NOEXCEPT
     int const leapsToEpochStart = CountLeaps( EpochYear - 1 );
     int const leapsToYear = CountLeaps( y1 - 1 );
     int const numLeapYears = leapsToYear - leapsToEpochStart;
-    int const tpOut = tp0 + numLeapYears + ( m1 - 1 ) * DaysPerMonth + ( d1 - 1 );
+    int const leapYearAdjust = m1 > LeapMonth and ifc::year( y1 ).is_leap( ) ? 1 : 0; 
+    int const tpOut = tp0 + numLeapYears + leapYearAdjust + ( m1 - 1 ) * DaysPerMonth + ( d1 - 1 );
 
     LOG( "TpOut: " << tpOut
           << std::endl );
@@ -2569,78 +2570,40 @@ year_month_day::from_days( days dayNum_ ) NOEXCEPT
 {
     const bool debug = false;
 
-    // LOG Formatting.
-    LOG( std::endl );
-    LOG( "from_days: DayNum0 = " << dayNum_.count( ) << std::endl );
+    // Step 1: Determine the correct year by adding or subtracting days for each year.
+    auto [ remaining_days, year ] = CalculateDoyYear( dayNum_ );
 
-    // Calculate dayPoint from epoch.
-    auto const dayPoint = dayNum_.count() + DaysToEpoch_1970_01_01; // Day 0 = 1970-01-01.
-    LOG( "DayPoint = " << dayPoint << std::endl; )
+    // Step 2: Define month lengths for the determined year.
+    // Base of MonthsPerYear months normally with DaysPerMonth days each month except for last month with one more.
+    std::vector< int > month_lengths( MonthsPerYear, DaysPerMonth );
+    month_lengths[ MonthsPerYear - 1 ] = DaysPerMonth + 1;
 
-    // Calculate day of Year.
-    auto const [ doy, currentYear ] = CalculateDoyYear( dayNum_ );
-    auto leapYear = ifc::year( currentYear ).is_leap( );
-
-    LOG( "DOY: " << doy << std::endl );
-    assert( doy >= 0 && doy <= DaysPerYear );
-
-    auto const m0 = doy / DaysPerMonth;
-    assert( m0 >= 0 && m0 <= MonthsPerYear ); // Some years can have one more month (End of Year).
-    
-    auto const d0 = doy - ( m0 * DaysPerMonth );
-    assert( d0 >= 0 && d0 <= DaysPerMonth ); // Some months can have 1 more day (End of Year and Leap Day).
-
-    // Adjust month.
-    int m0a;
-    if ( doy == ( DaysPerYear - 1 ) )
+    // The Leap Month month ( 0-based ) has one extra day in a common year ( to make DaysPerMonth + 1 ).
+    if ( ifc::year( year ).is_leap( ) )
     {
-      m0a = m0 - 1; // End of Year?
-    }
-    else if ( doy == LeapDay && leapYear )
-    {
-      m0a = m0 - 1; // LeapYear and LeapDay?
-    }
-    else if ( leapYear && m0 >= 7 && d0 == 0 )
-    {
-      m0a = m0 - 1; // Adjust month of last day of month after leap Day.
-    } 
-    else
-    {
-      m0a = m0;
+        month_lengths[ ( LeapMonth - 1 ) ] = DaysPerMonth + 1;
     }
 
-    // Adjust day.
-    int d0a;
-      if ( leapYear && doy == ( DaysPerYear - 1 ) )
+    // Step 3: Determine the month and day from the remaining days.
+    auto month = 1;
+    for ( auto const days_in_month : month_lengths )
+    {
+      if ( remaining_days >= days_in_month )
       {
-        d0a = DaysPerMonth - 1; // End of Leap Year?
-      }
-      else if ( doy == ( DaysPerYear - 1 ) )
-      {
-        d0a = DaysPerMonth; // End of Year?
-      }
-      else if ( doy == LeapDay && leapYear )
-      {
-        d0a = DaysPerMonth; // LeapYear and LeapDay?
-      }
-      else if ( leapYear && m0 >= 7 && d0 == 0 )
-      {
-        d0a = DaysPerMonth - 1; // Adjust day of last day of month after leap Day. 
-      }
-      else if ( leapYear )
-      {
-        d0a = d0 - 1; // After LeapYear and LeapDay.
+          remaining_days -= days_in_month;
+          month += 1;
       }
       else
       {
-        d0a = d0;
+        break;
       }
+    }
 
-    LOG( "Month: " << m0 << ", MA: " << m0a << std::endl );
-    LOG( "Day: "   << d0 << ", DA: " << d0a << std::endl );
+    // The day is the remainder plus one (since days are 1-based).
+    auto day = remaining_days + 1;
 
     // Finally, output year, month, day, changing month and day to 1-based values.
-    auto const out = year_month_day{ ifc::year{ currentYear }, ifc::month( m0a + 1 ), ifc::day( d0a + 1 )};
+    auto const out = year_month_day{ ifc::year{ year }, ifc::month( month ), ifc::day( day )};
     LOG( "Out: " << out << std::endl );
     LOG( std::endl );
     return out;
