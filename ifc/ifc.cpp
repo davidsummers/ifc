@@ -42,8 +42,8 @@ static void MakeCalendar( const uint16_t year_,
 greg::year_month_day ConvertToGreg( const std::string date_ );
 ifc::year_month_day  ConvertToIFC(   const std::string date_ );
 
-void ConvertDateToGreg( const std::string & );
-void ConvertDateToIFC(  const std::string & );
+greg::year_month_day ConvertDateToGreg( const std::string & );
+ifc::year_month_day  ConvertDateToIFC(  const std::string & );
 
 void tests( );
 
@@ -51,13 +51,13 @@ void tests( );
 
 void usage( )
 {
-  std::cout << "Usage: ifc [ --to-greg DATE ] | [ --to-ifc DATE ] | [ YearNumber ]" << std::endl;
+  std::cout << "Usage: ifc [ --to-greg YYYY-MM-DD ] | [ --to-ifc YYYY-MM-DD ] | [ YearNumber ]" << std::endl;
   exit( 1 );
 }
 
 int main( int argc_, char **argv_ )
 {
-  std::cout << "Version: " << version << std::endl;
+  // std::cout << "Version: " << version << std::endl;
 
   if ( version == "IFC" )
   {
@@ -80,9 +80,9 @@ int main( int argc_, char **argv_ )
     {
       if ( ( i + 1 ) < argc_ )
       {
-        std::cout << "Converting to IFC." << std::endl;
         std::string param1 = argv_[ i + 1 ];
-        ConvertDateToIFC( param1 );
+        ifc::year_month_day iDate = ConvertDateToIFC( param1 );
+        std::cout << param1 << " Gregorian = " << iDate << " IFC" << std::endl;
         return 0;
       }
 
@@ -93,9 +93,9 @@ int main( int argc_, char **argv_ )
     {
       if ( ( i + 1 ) < argc_ )
       {
-        std::cout << "Converting to Gregorian." << std::endl;
         std::string param1 = argv_[ i + 1 ];
-        ConvertDateToGreg( param1 );
+        greg::year_month_day gDate = ConvertDateToGreg( param1 );
+        std::cout << param1 << " IFC = " << gDate << " Gregorian" << std::endl;
         return 0;
       }
 
@@ -332,7 +332,7 @@ ifc::year_month_day ConvertToIFC( const std::string date_ )
   int m = std::stoi( date_.substr( 5, 2 ) );
   int d = std::stoi( date_.substr( 8, 2 ) );
 
-  auto iTimePoint = ifc::year_month_day(  ifc::year(  y ) / m / d );
+  auto iTimePoint = ifc::year_month_day( ifc::year(  y ) / m / d );
 
   return iTimePoint;
 }
@@ -464,14 +464,20 @@ void DateLoop( const std::string& startDate_, const int count_, const int delta_
   }
 }
 
-void ConvertDateToGreg( [[maybe_unused]] const std::string& date_ )
+greg::year_month_day ConvertDateToGreg( const std::string& ifcDate_ )
 {
-
+  auto iTimePoint = ConvertToIFC( ifcDate_ );
+  ifc::sys_days iDoy = ifc::sys_days( iTimePoint );
+  greg::year_month_day gTimePoint = greg::year_month_day( iDoy );
+  return gTimePoint;
 }
 
-void ConvertDateToIFC( [[maybe_unused]] const std::string& date_ )
+ifc::year_month_day ConvertDateToIFC( const std::string& gregDate_ )
 {
-
+  auto gTimePoint = ConvertToGregorian( gregDate_ );
+  greg::sys_days gDoy = ifc::sys_days( gTimePoint );
+  ifc::year_month_day iTimePoint = ifc::year_month_day( gDoy );
+  return iTimePoint;
 }
 
 void tests( )
