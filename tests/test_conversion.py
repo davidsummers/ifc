@@ -45,6 +45,7 @@ def test_basics( ):
   # Testing that we can convert from dates to the expected number of days
   testDates = \
   [
+    [ "1967-13-29", -732, ifc.hol ],
     [ "1968-01-01", -731, ifc.sun ],
     [ "1968-06-29", -563, ifc.hol ], # Leap Year Leap Day
     [ "1968-13-29", -366, ifc.hol ], # Leap Year End of year
