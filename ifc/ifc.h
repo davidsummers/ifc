@@ -1474,7 +1474,7 @@ weekday::weekday_from_days( int z_ ) NOEXCEPT
   }
 
   // If it's a normal day, calculate the day of the week.
-  // In a leap year, one day (the 60th) is removed from the normal 7-day cycle.
+  // In a leap year, one day (the leap day) is removed from the normal 7-day cycle.
   // We adjust for this by subtracting 1 for any day after the leap day.
   auto effective_day = doy;
 
@@ -2407,28 +2407,6 @@ year_month_day::operator-=(const years& y) NOEXCEPT
 {
     *this = *this - y;
     return *this;
-}
-
-CONSTCD14
-inline
-int convertYMD2Tp( int y_, unsigned m_, unsigned d_ )
-{
-    const bool debug = false;
-
-    auto const yearDays = ( y_ - EpochYear ) * DaysPerYear;
-    auto const monthDays = ( m_ - 1 ) * DaysPerMonth;
-    auto const days = ( d_ - 1 );
-
-    int const tp = yearDays + monthDays + days;
-
-    LOG( ""
-         << "TP: " << tp
-         << " = YearDays: " << yearDays
-         << " + MonthDays: " << monthDays
-         << " + Days: " << days
-         << std::endl );
-
-    return tp;
 }
 
 CONSTCD14
