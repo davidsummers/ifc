@@ -118,7 +118,7 @@ const int MonthsPerYear = 13;
 
 const int WeeksPerMonth = 4;
 
-const int LeapMonth = 6;
+const int LeapMonth = 2;
 
 // durations
 

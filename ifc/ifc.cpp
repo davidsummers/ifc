@@ -251,7 +251,7 @@ static void MakeCalendar( const uint16_t year_,
     // but I will do that in the future.
     unsigned dayNum = static_cast< unsigned >( date2.day( ) );
     if ( ( dayNum == 29 && version == "IFC" ) ||
-         ( ( dayNum == 7 || dayNum == 14 || dayNum == 21 || dayNum == 28 ) && date2.month( ) >= cal::sol && date2.year( ).is_leap( ) ) )
+         ( ( dayNum == 7 || dayNum == 14 || dayNum == 21 || dayNum == 28 ) && static_cast< unsigned >( date2.month( ) ) > ifc::LeapMonth && date2.year( ).is_leap( ) ) )
     {
       --wn;
     }
@@ -505,7 +505,14 @@ void tests( )
 
   // Middle of year at Leap Day.
   TestDate( "1968-06-28", 6 );
-  TestDate( "1968-06-29", 7 );
+  if ( ifc::LeapMonth == 2 )
+  {
+    TestDate( "1968-02-29", 7 );
+  }
+  else if ( ifc::LeapMonth == 6 )
+  {
+    TestDate( "1968-06-29", 7 );
+  }
   TestDate( "1968-07-01", 0 );
   TestDate( "1968-07-02", 1 );
 
