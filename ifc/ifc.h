@@ -121,7 +121,9 @@ const int MonthsPerYear = 13;
 
 const int WeeksPerMonth = 4;
 
-const int LeapDay = 6 * DaysPerMonth + 1 - 1; // Subtract one to make it 0-based.
+const int LeapMonth = 6;
+
+const int LeapDay = LeapMonth * DaysPerMonth + 1 - 1; // Subtract one to make it 0-based.
 
 // durations
 
@@ -1407,70 +1409,89 @@ operator<<(std::basic_ostream<CharT, Traits>& os, const year& y)
 // Calculate the Day-of-Year as a 0-based number in the range 0 - DaysPerYear and the year and leap year.
 CONSTCD14
 inline
-std::tuple< int, int, bool, int >
+std::tuple< int, int >
 CalculateDoyYear( days dayNum_ ) NOEXCEPT
-{
-    const bool debug = false;
-  
-    // Calculate dayPoint from epoch.
-    auto const dayPoint = dayNum_.count() + DaysToEpoch_1970_01_01; // Day 0 = 1970-01-01.
-    LOG( "CalculateDoyYear: DayPoint = " << dayPoint << std::endl; )
-    
-    // Calculate current year.
-    auto const currentYear = dayPoint / DaysPerYear;
-    const ifc::year yr{ currentYear };
-    const bool leapYear = yr.is_leap( );
-    LOG( "Year: " << currentYear << ", LeapYear: " << leapYear << std:: endl );
+{  
+  int currentYear = EpochYear;
 
-    [[maybe_unused]] auto const residual = dayPoint % DaysPerYear;
-    // Only used to find offset for constant.
-    LOG( "Residual: " << residual << std::endl );
-    
-    // Calculate currentCycleDelta of dayNum_ offset to LeapYearCycle by
-    // adding days to year offset from previous Leap Year.
-    auto const currentCycleDelta =
-        dayNum_.count( ) + ( EpochYear - EpochPrevLeapYear ) * DaysPerYear;
-    
-    auto const currentCycleDeltaAdj = currentCycleDelta < 0
-    ? currentCycleDelta + DaysPerYear * ( EpochPrevLeapYear - currentYear )
-    : currentCycleDelta;
-    
-    LOG( "CurrentCycleDelta: " << currentCycleDelta << ", CurrntCycleDeltaAdj: " << currentCycleDeltaAdj << std::endl );
-    
-    // Calculate day of Year.
-    auto const doy = currentCycleDeltaAdj % DaysPerYear;
-    LOG( "DOY: " << doy << std::endl );
-  
-     // Days from LeapDay.
-    auto const leapDayAdjust = residual > LeapDay;
-    LOG( "LEAP DAY ADJUST: " << leapDayAdjust << std::endl );
+  int remaining_days = dayNum_.count( );
 
-    return { doy, currentYear, leapYear, leapDayAdjust };
+  // Step 1: Determine the correct year by adding or subtracting days for each year.
+  if ( remaining_days < 0 )
+  {
+    while ( remaining_days < 0 )
+    {
+      currentYear -= 1;
+      int days_in_year = ifc::year( currentYear ).is_leap( ) ? ( DaysPerYear + 1 ) : DaysPerYear;
+      remaining_days += days_in_year;
+    }
+  }
+  else
+  {
+    while ( true )
+    {
+      int days_in_current_year = ifc::year( currentYear ).is_leap( ) ? ( DaysPerYear + 1 ) : DaysPerYear;
+
+      if ( remaining_days < days_in_current_year )
+      {
+        break;
+      }
+      
+      remaining_days -= days_in_current_year;
+      currentYear += 1;
+    }
+  }
+
+  return { remaining_days, currentYear };
 }
 
 CONSTCD11
 inline
 unsigned char
-weekday::weekday_from_days(int z) NOEXCEPT
+weekday::weekday_from_days( int z_ ) NOEXCEPT
 {
-    const bool debug = false;
+  auto [ doy, year ] = CalculateDoyYear( ifc::days( z_ ) );
 
-    auto const [ doy, currentYear, leapYear, leapDayAdjust ] = CalculateDoyYear( ifc::days( z ) );
+  auto leapYear = ifc::year( year ).is_leap( );
 
-    // Day of year affected by number of leap years, so add that in and then limit it to 0 - 365.
-    auto const doya = ( doy - leapDayAdjust ) % DaysPerYear;
+  auto leapDay = ( LeapMonth * DaysPerMonth ); // 0-based.
 
-    // Finally, do the weekday calculation.
-    auto const wd = !leapYear && doy == ( DaysPerYear - 1 ) ? SpecialDay : // Non-Leap Year End of Year.
-                    leapYear && doy == ( DaysPerYear - 1 ) ? 6 :  // Leap Year last day of Year.
-                    leapYear && doy == ( DaysPerYear ) ? SpecialDay : // Leap Year Special Day.
-                    leapYear && doy == LeapDay ? SpecialDay :              // Leap Year Leap Day.
-                    leapYear && doya != doy ? doya % DaysPerWeek : // Use doya instead of doy.
-                    doy % DaysPerWeek; // Use doy.
+  auto specialDay = false;
 
-    LOG( "WeekDay: " << wd << std::endl );
+  // Check for special days based on the year type.
+  if ( leapYear )
+  {
+    if ( doy == leapDay ) // LeapDay in a leap year.
+    {
+      specialDay = true;
+    }
+    else if ( doy == ( DaysPerYear ) ) // The last day of a leap year.
+    {
+      specialDay = true;
+    }
+  }
+  else // Not a leap year
+  {
+    if ( doy == ( DaysPerYear - 1 ) ) // The last day of a normal year.
+    {
+      specialDay = true;
+    }
+  }
 
-    return static_cast< char >( wd );
+  // If it's a normal day, calculate the day of the week.
+  // In a leap year, one day (the 60th) is removed from the normal 7-day cycle.
+  // We adjust for this by subtracting 1 for any day after the leap day.
+  auto effective_day = doy;
+
+  if ( leapYear and doy > leapDay )
+  {
+    effective_day -= 1;
+  }
+
+  // Calculate the index for the week_days list.
+  ifc::weekday wd = specialDay ? literals::hol : ifc::weekday( static_cast< unsigned int >( effective_day % DaysPerWeek ) );
+  
+  return static_cast< unsigned char >( wd.c_encoding( ) );
 }
 
 CONSTCD11
@@ -2557,8 +2578,10 @@ year_month_day::from_days( days dayNum_ ) NOEXCEPT
     LOG( "DayPoint = " << dayPoint << std::endl; )
 
     // Calculate day of Year.
-    auto const [ doy, currentYear, leapYear, leapDayAdjust ] = CalculateDoyYear( dayNum_ );
-    LOG( "DOY: " << doy << ", LeapDayAdjust: " << leapDayAdjust << std::endl );
+    auto const [ doy, currentYear ] = CalculateDoyYear( dayNum_ );
+    auto leapYear = ifc::year( currentYear ).is_leap( );
+
+    LOG( "DOY: " << doy << std::endl );
     assert( doy >= 0 && doy <= DaysPerYear );
 
     auto const m0 = doy / DaysPerMonth;
@@ -2577,7 +2600,7 @@ year_month_day::from_days( days dayNum_ ) NOEXCEPT
     {
       m0a = m0 - 1; // LeapYear and LeapDay?
     }
-    else if ( leapYear && leapDayAdjust && m0 >= 7 && d0 == 0 )
+    else if ( leapYear && m0 >= 7 && d0 == 0 )
     {
       m0a = m0 - 1; // Adjust month of last day of month after leap Day.
     } 
@@ -2600,11 +2623,11 @@ year_month_day::from_days( days dayNum_ ) NOEXCEPT
       {
         d0a = DaysPerMonth; // LeapYear and LeapDay?
       }
-      else if ( leapYear && leapDayAdjust && m0 >= 7 && d0 == 0 )
+      else if ( leapYear && m0 >= 7 && d0 == 0 )
       {
         d0a = DaysPerMonth - 1; // Adjust day of last day of month after leap Day. 
       }
-      else if ( leapYear && leapDayAdjust )
+      else if ( leapYear )
       {
         d0a = d0 - 1; // After LeapYear and LeapDay.
       }
