@@ -333,7 +333,7 @@ ifc::year_month_day ConvertToIFC( const std::string date_ )
 
 void TestDate( const std::string &sDate_, const unsigned expectedWeekDay_ )
 {
-  const bool debug = true;
+  const bool debug = false;
 
   LOG( std::endl );
   LOG( "*** TEST DATE: " << sDate_ << std::endl );
@@ -487,32 +487,32 @@ void tests( )
   LOG( "*** Begin Loop Tests" << std::endl );
 #endif
 
-#if 0
+#if 1
   // Individual tests.
 
   // First test Epoch date 0.
-  TestDate( "1970-01-01" );
-  TestDate( "1970-01-02" );
-  TestDate( "1970-13-28" );
-  TestDate( "1970-13-29" );
+  TestDate( "1970-01-01", 0 );
+  TestDate( "1970-01-02", 1 );
+  TestDate( "1970-13-28", 6 );
+  TestDate( "1970-13-29", 7 );
 
-  TestDate( "1971-01-01" );
+  TestDate( "1971-01-01", 0 );
 
   // Now test Leap Year.
 
   // Beginning of year.
-  TestDate( "1968-01-01" );
+  TestDate( "1968-01-01", 0 );
 
   // Middle of year at Leap Day.
-  TestDate( "1968-06-28" );
-  TestDate( "1968-06-29" );
-  TestDate( "1968-07-01" );
-  TestDate( "1968-07-02" );
+  TestDate( "1968-06-28", 6 );
+  TestDate( "1968-06-29", 7 );
+  TestDate( "1968-07-01", 0 );
+  TestDate( "1968-07-02", 1 );
 
   // End of year.
-  TestDate( "1968-13-27" );
-  TestDate( "1968-13-28" );
-  TestDate( "1968-13-29" );
+  TestDate( "1968-13-27", 5 );
+  TestDate( "1968-13-28", 6 );
+  TestDate( "1968-13-29", 7 );
 #endif
 
   DateLoop( "1968-01-01", 1500,  1, debug ); // Forward
@@ -520,11 +520,6 @@ void tests( )
 
   DateLoop( "1970-01-01", 1500,  1, debug ); // Forward
   DateLoop( "1970-01-01", 1500, -1, debug ); // Backwards
-
-#if 0
-  DateCompareLoop( "2018-01-01", 1500, 1, debug ); // Non-Leap Year. 
-  DateCompareLoop( "2024-01-01", 1500, 1, debug ); // Leap year.
-#endif
 
   LOG( "*** Tests End:" << std::endl );
   LOG( std::endl );
