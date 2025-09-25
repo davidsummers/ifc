@@ -265,7 +265,7 @@ static void MakeCalendar( const uint16_t year_,
     auto first = wk_dates.front( );
     auto firstDate = cal::year_month_day{ first };
     auto weekDay = cal::weekday{ firstDate };
-    auto index = weekDay.c_encoding( ) - ( firstDate.year( ).is_leap( ) && firstDate.month( ) == ifc::sol ? 1 : 0 );
+    auto index = weekDay.c_encoding( );
     const auto left_pad_amt = size_t( 3 * index );
 #if 0
     std::cout << "WeekDateFront: " << firstDate <<
