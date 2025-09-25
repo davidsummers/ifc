@@ -557,11 +557,11 @@ void tests( )
 
   // Middle of year at Leap Day.
   TestDate( "1968-06-28", 6 );
-  if ( ifc::LeapMonth == 2 )
+  if constexpr ( ifc::LeapMonth == 2 )
   {
     TestDate( "1968-02-29", 7 );
   }
-  else if ( ifc::LeapMonth == 6 )
+  else if constexpr ( ifc::LeapMonth == 6 )
   {
     TestDate( "1968-06-29", 7 );
   }
