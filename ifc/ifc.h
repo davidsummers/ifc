@@ -4,7 +4,6 @@
 #define HAS_UNCAUGHT_EXCEPTIONS 1
 #endif
 
-#include <cassert>
 #include <chrono>
 #include <format>
 #include <tuple>
@@ -103,9 +102,7 @@ namespace detail
 const int EpochYear = 1970;
 const int EpochPrevLeapYear = 1968;
 
-const int DaysToEpoch_1970_01_01 = 719527 - 365 - 112; // Days to Epoch 1970-01-01. 719527 = 1970 / 365.2425 with residual of 112.
-
-const int DaysIn4Years = 1461; // Number of days in 4 year era.
+// const int DaysToEpoch_1970_01_01 = 719527 - 365 - 112; // Days to Epoch 1970-01-01. 719527 = 1970 / 365.2425 with residual of 112.
 
 const int DaysPerYear = 365;
 
@@ -122,8 +119,6 @@ const int MonthsPerYear = 13;
 const int WeeksPerMonth = 4;
 
 const int LeapMonth = 6;
-
-const int LeapDay = LeapMonth * DaysPerMonth + 1 - 1; // Subtract one to make it 0-based.
 
 // durations
 
