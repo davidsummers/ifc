@@ -248,15 +248,18 @@ static void MakeCalendar( const uint16_t year_,
     auto d1 = cal::local_days( date1 );
     auto d2 = cal::local_days( date2 );
     int wn = greg::duration_cast< cal::weeks >( d2 - d1 ).count( );
-    // If it is the last day of year or year is leap year and day of year is greather than leap day then keep it in the same week
-    // by reducing the week number.
-    // FIXME: I think a better way is to use the last month and/or last day and compare with that
-    // but I will do that in the future.
-    unsigned dayNum = static_cast< unsigned >( date2.day( ) );
-    if ( ( dayNum == 29 && version == "IFC" ) ||
-         ( ( dayNum == 7 || dayNum == 14 || dayNum == 21 || dayNum == 28 ) && static_cast< unsigned >( date2.month( ) ) > ifc::LeapMonth && date2.year( ).is_leap( ) ) )
+    if ( version == "IFC" )
     {
-      --wn;
+      // If it is the last day of year or year is leap year and day of year is greather than leap day then keep it in the same week
+      // by reducing the week number.
+      // FIXME: I think a better way is to use the last month and/or last day and compare with that
+      // but I will do that in the future.
+      unsigned dayNum = static_cast< unsigned >( date2.day( ) );
+      if ( ( dayNum == 29 ) ||
+          ( ( dayNum == 7 || dayNum == 14 || dayNum == 21 || dayNum == 28 ) && static_cast< unsigned >( date2.month( ) ) > ifc::LeapMonth && date2.year( ).is_leap( ) ) )
+      {
+        --wn;
+      }
     }
     // std::cout << "Date: " << date2 << " Week: " << wn << std::endl; 
     return std::make_pair( date2.month( ), wn );
