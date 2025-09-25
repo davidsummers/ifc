@@ -51,7 +51,7 @@ void tests( );
 
 void usage( )
 {
-  std::cout << "Usage: ifc [ --greg | --ifc ]  YYYY-MM-DD ] | [ YearNumber ]" << std::endl;
+  std::cout << "Usage: ifc < [ --greg | --ifc ] YYYY-MM-DD > | < YearNumber >" << std::endl;
   std::cout << "  where --greg converts the Gregorian date to an IFC date." << std::endl;
   std::cout << "        --ifc  converts the IFC date to a Gregorian date." << std::endl;
   exit( 1 );
