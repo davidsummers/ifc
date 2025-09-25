@@ -59,7 +59,10 @@ int main( int argc_, char **argv_ )
 {
   std::cout << "Version: " << version << std::endl;
 
-  tests( ); // Run the tests.
+  if ( version == "IFC" )
+  {
+    tests( ); // Run the tests.
+  }
 
   if ( argc_ < 2 )
   {
@@ -368,37 +371,37 @@ void TestDate( const std::string &sDate_, const unsigned expectedWeekDay_ )
   assert( ymd == toDay );
 
   // Verify weekdays.
-  if ( weekday == ifc::sun ) // Sunday
+  if ( weekday == cal::Sunday ) // Sunday
   {
-    assert( ymd.day( ) == ifc::day( 1 ) || ymd.day( ) == ifc::day(  8 ) || ymd.day( ) == ifc::day( 15 ) || ymd.day( ) == ifc::day( 22 ) );
+    assert( ymd.day( ) == cal::day( 1 ) || ymd.day( ) == cal::day(  8 ) || ymd.day( ) == cal::day( 15 ) || ymd.day( ) == cal::day( 22 ) );
   }
-  else if ( weekday == ifc::mon ) // Monday
+  else if ( weekday == cal::Monday ) // Monday
   {
-    assert( ymd.day( ) == ifc::day( 2 ) || ymd.day( ) == ifc::day(  9 ) || ymd.day( ) == ifc::day( 16 ) || ymd.day( ) == ifc::day( 23 ) );
+    assert( ymd.day( ) == cal::day( 2 ) || ymd.day( ) == cal::day(  9 ) || ymd.day( ) == cal::day( 16 ) || ymd.day( ) == cal::day( 23 ) );
   }
-  else if ( weekday == ifc::tue ) // Tuesday
+  else if ( weekday == cal::Tuesday ) // Tuesday
   {
-    assert( ymd.day( ) == ifc::day( 3 ) || ymd.day( ) == ifc::day( 10 ) || ymd.day( ) == ifc::day( 17 ) || ymd.day( ) == ifc::day( 24 ) );
+    assert( ymd.day( ) == cal::day( 3 ) || ymd.day( ) == cal::day( 10 ) || ymd.day( ) == cal::day( 17 ) || ymd.day( ) == cal::day( 24 ) );
   }
-  else if ( weekday == ifc::wed ) // Wednesday
+  else if ( weekday == cal::Wednesday ) // Wednesday
   {
-    assert( ymd.day( ) == ifc::day( 4 ) || ymd.day( ) == ifc::day( 11 ) || ymd.day( ) == ifc::day( 18 ) || ymd.day( ) == ifc::day( 25 ) );
+    assert( ymd.day( ) == cal::day( 4 ) || ymd.day( ) == cal::day( 11 ) || ymd.day( ) == cal::day( 18 ) || ymd.day( ) == cal::day( 25 ) );
   }
-  else if ( weekday == ifc::thu ) // Thursday
+  else if ( weekday == cal::Thursday ) // Thursday
   {
-    assert( ymd.day( ) == ifc::day( 5 ) || ymd.day( ) == ifc::day( 12 ) || ymd.day( ) == ifc::day( 19 ) || ymd.day( ) == ifc::day( 26 ) );
+    assert( ymd.day( ) == cal::day( 5 ) || ymd.day( ) == cal::day( 12 ) || ymd.day( ) == cal::day( 19 ) || ymd.day( ) == cal::day( 26 ) );
   }
-  else if ( weekday == ifc::fri ) // Friday
+  else if ( weekday == cal::Friday ) // Friday
   {
-    assert( ymd.day( ) == ifc::day( 6 ) || ymd.day( ) == ifc::day( 13 ) || ymd.day( ) == ifc::day( 20 ) || ymd.day( ) == ifc::day( 27 ) );
+    assert( ymd.day( ) == cal::day( 6 ) || ymd.day( ) == cal::day( 13 ) || ymd.day( ) == cal::day( 20 ) || ymd.day( ) == cal::day( 27 ) );
   }
-  else if ( weekday == ifc::sat ) // Saturday
+  else if ( weekday == cal::Saturday ) // Saturday
   {
-    assert( ymd.day( ) == ifc::day( 7 ) || ymd.day( ) == ifc::day( 14 ) || ymd.day( ) == ifc::day( 21 ) || ymd.day( ) == ifc::day( 28 ) );
+    assert( ymd.day( ) == cal::day( 7 ) || ymd.day( ) == cal::day( 14 ) || ymd.day( ) == cal::day( 21 ) || ymd.day( ) == cal::day( 28 ) );
   }
-  else if ( weekday == ifc::hol ) // Hol
+  else if ( weekday.c_encoding( ) == 7 ) // Hol
   {
-    assert( ymd.day( ) == ifc::day( 29 ) );
+    assert( ymd.day( ) == cal::day( 29 ) );
   }
   
   assert( expectedWeekDay_ == weekday.c_encoding( ) );
@@ -443,7 +446,7 @@ void DateLoop( const std::string& startDate_, const int count_, const int delta_
 
     std::string sDoe = ys + "-" + ms + "-" + ds;
 
-    if ( ymd.day( ) == ifc::day( 29 ) && version == "IFC" )
+    if ( ymd.day( ) == cal::day( 29 ) && version == "IFC" )
     {
       TestDate( sDoe, 7 ); // Special "hol" day in between Saturday and Sunday.
       nWeekDay = delta_ > 0 ? 0 : 6; // After the special day then the next day is Sunday for delta_ > 0 else Saturday.
@@ -471,7 +474,7 @@ void ConvertDateToIFC( [[maybe_unused]] const std::string& date_ )
 void tests( )
 {
   bool debug = false;
-#if 0
+#if 1
   LOG( "*** Tests Begin:" << std::endl );
   auto day0 = greg::year_month_day( greg::year( 1970 ), greg::month( 1 ), greg::day( 1 ) );
   LOG( "Day 0 = " << day0 << std::endl );
