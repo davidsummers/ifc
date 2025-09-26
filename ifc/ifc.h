@@ -25,8 +25,8 @@
 // New Year's day is day 29 of December and is between Saturday of December and
 // Sunday of January
 //
-// Leap Day (if needed) is day 29 of June and between Saturday of June
-// and Sunday of Sol.
+// Leap Day (if needed) is day 29 of the LeapMonth and is compile-compile configurable.
+// It between the last Saturday of the Leap Month and Sunday of the next month.
 
 #define SDEBUG 1
 
