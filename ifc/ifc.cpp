@@ -51,7 +51,7 @@ void tests( );
 
 void usage( )
 {
-  std::cout << "Usage: ifc < [ --greg | --ifc ] YYYY-MM-DD > | < YearNumber >" << std::endl;
+  std::cout << "Usage: ifc [ --test-only ] < [ --greg | --ifc ] YYYY-MM-DD > | < YearNumber >" << std::endl;
   std::cout << "  where --greg converts the Gregorian date to an IFC date." << std::endl;
   std::cout << "        --ifc  converts the IFC date to a Gregorian date." << std::endl;
   exit( 1 );
@@ -61,16 +61,12 @@ int main( int argc_, char **argv_ )
 {
   // std::cout << "Version: " << version << std::endl;
 
-  if ( version == "IFC" )
-  {
-    tests( ); // Run the tests.
-  }
-
   if ( argc_ < 2 )
   {
     usage( );
   }
 
+  bool testOnly = false;
   bool dateSet = false;
   uint16_t year = 0;
 
@@ -120,6 +116,11 @@ int main( int argc_, char **argv_ )
       std::cerr << "Error: Missing parameter for --greg" << std::endl;
       usage( );
     }
+    else if ( parm == "--test-only" )
+    {
+      testOnly = true;
+      continue;
+    }
 
     if ( !dateSet )
     {
@@ -140,6 +141,20 @@ int main( int argc_, char **argv_ )
 
     std::cerr << "Error: Unknown parameter: " << parm << std::endl;
     usage( );
+  }
+
+  if ( version == "IFC" )
+  {
+    if ( testOnly )
+    {
+      std::cout << "Starting tests." << std::endl;
+    }
+    tests( ); // Run the tests.
+    if ( testOnly )
+    {
+      std::cout << "Successfully finished tests." << std::endl;
+      return 0;
+    }
   }
 
   MakeCalendar( year, 3, std::cout );
