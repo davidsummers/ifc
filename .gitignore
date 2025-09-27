@@ -3,3 +3,4 @@ __pycache__
 .vscode
 *.user
 build*
+.DS_Store
