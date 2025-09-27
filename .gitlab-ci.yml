@@ -78,7 +78,7 @@ windows-build:
     - cd build
     - cmake ..
     - cmake --build . --config Release -j 2
-    - .\ifc\Release\ifc --testonly
+    - .\ifc\Release\ifc --test-only
     - cd ..
     - cpack -C Release
 #    - Invoke-RestMethod -Headers @{ "JOB-TOKEN"="$CI_JOB_TOKEN" } -InFile $PACKAGE_NAME-$VERSION-win64.exe -uri "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/$PACKAGE_NAME/$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA/$PACKAGE_NAME-$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA-win64.exe" -Method put
