@@ -44,8 +44,8 @@ linux-build:
 #    - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "rpmbuild/RPMS/x86_64/$PACKAGE_NAME-$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA.$PLATFORM.x86_64.rpm" "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/$PACKAGE_NAME/$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA/$PACKAGE_NAME-$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA.$PLATFORM.x86_64.rpm"'
 #    - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "rpmbuild/SRPMS/$PACKAGE_NAME-$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA.$PLATFORM.src.rpm" "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/$PACKAGE_NAME/$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA/$PACKAGE_NAME-$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA.$PLATFORM.src.rpm"'
   artifacts:
-  name: "ifc-$PLATFORM-$CI_COMMIT_SHORT_SHA"
-  paths:
+    name: "ifc-$PLATFORM-$CI_COMMIT_SHORT_SHA"
+    paths:
     - ./rpmbuild
 
 #macos-build:
