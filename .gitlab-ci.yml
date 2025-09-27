@@ -59,6 +59,7 @@ macos-build:
     - pushd packages/macos
     -   make -j $NPROCS
     - popd
+    - ./build/ifc/ifc --test-only
     - echo "PACKAGE_NAME = $PACKAGE_NAME"
     - echo "VERSION = $VERSION"
     - echo "RELEASE = $RELEASE"
