@@ -1367,7 +1367,7 @@ inline
 year
 operator+(const year& x, const years& y) NOEXCEPT
 {
-    return year{static_cast<int>(x) + y.count()};
+    return year{ static_cast< int >( x ) + static_cast< int >( y.count( ) ) };
 }
 
 CONSTCD11
@@ -1383,7 +1383,7 @@ inline
 year
 operator-(const year& x, const years& y) NOEXCEPT
 {
-    return year{static_cast<int>(x) - y.count()};
+    return year{ static_cast< int >( x ) - static_cast< int >( y.count( ) ) };
 }
 
 template<class CharT, class Traits>
