@@ -35,6 +35,8 @@ using dates_t   = std::vector< date_t >;
 
 // Forward Declarations.
 
+void DateCompare( const uint16_t );
+
 static void MakeCalendar( const uint16_t year_, 
                           const  uint8_t num_months_horizontally_, 
                           std::ostream &ostr_ );
@@ -51,9 +53,11 @@ void tests( );
 
 void usage( )
 {
-  std::cout << "Usage: ifc [ --test-only ] < [ --greg | --ifc ] YYYY-MM-DD > | < YearNumber >" << std::endl;
+  std::cout << "Usage: ifc [ --test-only ] [ --date-compare ] < [ --greg | --ifc ] YYYY-MM-DD > | < YearNumber >" << std::endl;
   std::cout << "  where --greg converts the Gregorian date to an IFC date." << std::endl;
   std::cout << "        --ifc  converts the IFC date to a Gregorian date." << std::endl;
+  std::cout << "        --date-compare prints out a year of Gregorian and IFC dates and compares each day between them." << std::endl;
+  std::cout << "        --test-only only runs tests and nothing else." << std::endl;
   exit( 1 );
 }
 
@@ -67,6 +71,7 @@ int main( int argc_, char **argv_ )
   }
 
   bool testOnly = false;
+  bool dateCompare = false;
   bool dateSet = false;
   uint16_t year = 0;
 
@@ -74,7 +79,12 @@ int main( int argc_, char **argv_ )
   {
     std::string parm = argv_[ i ];
 
-    if ( parm == "--ifc" )
+    if ( parm == "--date-compare" )
+    {
+      dateCompare = true;
+      continue;
+    }
+    else if ( parm == "--ifc" )
     {
       if ( ( i + 1 ) < argc_ )
       {
@@ -157,7 +167,14 @@ int main( int argc_, char **argv_ )
     }
   }
 
-  MakeCalendar( year, 3, std::cout );
+  if ( dateCompare )
+  {
+    DateCompare( year );
+  }
+  else
+  {
+    MakeCalendar( year, 3, std::cout );
+  }
 
   return 0;
 }
@@ -347,6 +364,44 @@ static void MakeCalendar( const uint16_t year_,
     }
   });
 }
+
+
+void DateCompare( const uint16_t year_ )
+{
+  // Exercise the conversion to and from YMD <-> DAYS_SINCE_EPOCH.
+  for ( greg::sys_days doe = greg::year_month_day{ greg::year( year_ ) / 1 / 1 };
+        greg::year_month_day( doe ).year( ) == greg::year( year_ );
+        doe = doe + greg::days( 1 ) )
+  {
+    greg::year_month_day gYmd = doe;
+    ifc::year_month_day  iYmd = ifc::sys_days( doe );
+
+    std::cout
+      << "Gregorian: "
+      << gYmd
+      << " ( "
+      << greg::weekday( doe )
+      << " "
+      << year_ 
+      << " "
+      << gYmd.month( )
+      << " "
+      << gYmd.day( )
+      << " ) = IFC "
+      << iYmd
+      << " ( "
+      << ifc::weekday( doe )
+      << " "
+      << year_
+      << " "
+      << iYmd.month( )
+      << " "
+      << iYmd.day( )
+      << " )"
+      << std::endl; 
+  }
+}
+
 
 std::optional< greg::year_month_day > ConvertToGregorian( const std::string date_ )
 {
