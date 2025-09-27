@@ -530,7 +530,7 @@ std::optional< ifc::year_month_day > ConvertDateToIFC( const std::string& gregDa
     return { };
   }
 
-  greg::sys_days gDoy = ifc::sys_days( gTimePoint.value( ) );
+  greg::sys_days gDoy = greg::sys_days( gTimePoint.value( ) );
   ifc::year_month_day iTimePoint = ifc::year_month_day( gDoy );
   return iTimePoint;
 }

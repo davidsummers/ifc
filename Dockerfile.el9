@@ -1,0 +1,12 @@
+FROM almalinux/9-minimal
+
+RUN microdnf update -y && \
+    microdnf clean all
+
+RUN microdnf install -y \
+      cmake \
+      gcc-toolset-14 \
+      git \
+      rpmdevtools \
+      tar && \
+    microdnf clean all
