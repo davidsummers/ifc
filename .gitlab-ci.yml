@@ -69,17 +69,20 @@ macos-build:
     paths:
     - ./build/*.dmg
 
-#windows-build:
-#  stage: build
-#  tags:
-#    - windows
-#  script:
-#    - mkdir build
-#    - cd build
-#    - cmake ..
-#    - cmake --build . --config Debug -j 2
-#    - .\bin\Debug\soci_sqlite3_test_static.exe
-#    - .\bin\Debug\test_date.exe
-#    - .\bin\Debug\test_money.exe
-#    - cpack -C Debug
+windows-build:
+  stage: build
+  tags:
+    - windows
+  script:
+    - mkdir build
+    - cd build
+    - cmake ..
+    - cmake --build . --config Release -j 2
+    - .\Release\ifc --testonly
+    - cd ..
+    - cpack -C Release
 #    - Invoke-RestMethod -Headers @{ "JOB-TOKEN"="$CI_JOB_TOKEN" } -InFile $PACKAGE_NAME-$VERSION-win64.exe -uri "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/$PACKAGE_NAME/$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA/$PACKAGE_NAME-$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA-win64.exe" -Method put
+  artifacts:
+    name: "ifc-$PLATFORM-$CI_COMMIT_SHORT_SHA"
+    paths:
+    - ./build/Release/ifc.exe
