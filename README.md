@@ -12,11 +12,11 @@ Attributes:
 The year has 13 months of:
 - January
 - February
+- Leap Day, if needed, between Saturday of Leap month and Sunday of next month.
 - March
 - April
 - May
 - June
-- (Leap Day (if needed) between Saturday of June and Sunday of Sol.)
 - Sol
 - July
 - August
@@ -27,5 +27,5 @@ The year has 13 months of:
 - (New Year's day between Saturday of December and Sunday of January.)
 
 The two special days are counted as day 29 of each month but are not on a
-weekeday. They are graphically shown as after Saturday.
+weekeday. They are graphically shown as after Saturday and before Sunday.
 
