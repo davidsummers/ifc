@@ -31,6 +31,9 @@ if [ -f /usr/bin/cmake3 ]; then export CMAKE=cmake3; else export CMAKE=cmake; fi
 scl enable gcc-toolset-14 "$CMAKE -DIFC_VERSION=%{version} -DIFC_RELEASE=%{release} -DIFC_BUILD=@BUILD@ .."
 make -j `nproc`
 
+# Run the tests.
+./ifc/ifc --test-only
+
 %install
 cd build
 /bin/rm -rf $RPM_BUILD_ROOT
