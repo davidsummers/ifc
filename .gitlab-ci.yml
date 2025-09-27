@@ -11,7 +11,7 @@ stages:
 .linux-platforms:
   parallel:
     matrix:
-      - PLATFORM: [ el9 ]
+      - PLATFORM: [ el10 ]
 
 build-docker-image:
   stage: .pre
@@ -32,7 +32,7 @@ linux-build:
     - docker
   parallel:
     matrix:
-      - PLATFORM: [ el9 ]
+      - PLATFORM: [ el10 ]
   image: ${CI_REGISTRY_IMAGE}/$PLATFORM
   stage: build
   script:
