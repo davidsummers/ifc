@@ -85,4 +85,4 @@ windows-build:
   artifacts:
     name: "ifc-$PLATFORM-$CI_COMMIT_SHORT_SHA"
     paths:
-    - ./build/Release/ifc.exe
+    - ./build/ifc/Release/ifc.exe
