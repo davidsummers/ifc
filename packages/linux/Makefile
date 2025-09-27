@@ -41,10 +41,9 @@ build_srpm_files : $(HOME)/.rpmmacros $(HOME)/$(RPMDIR) $(SPEC_FILE)
 	@echo "*** Building SRPM files."
 	rm -rf $(SOURCE_RPM_DIR)
 	mkdir -p $(SOURCE_RPM_DIR)
-	cd $(TOP_DIR); make clean
 	sed -e 's/@VERSION@/$(VERSION)/g' -e 's/@RELEASE@/$(RELEASE)/g' -e 's/@BUILD@/$(BUILD)/g' < $(SPEC_FILE) > $(SOURCE_RPM_DIR)/$(SPEC_FILE)
 	cd $(SOURCE_RPM_DIR); cp -r $(TOP_DIR) $(NAME)-$(VERSION); \
-	   tar cfz $(NAME)-$(VERSION).tar.gz $(NAME)-$(VERSION) --exclude .svn --exclude .deps --exclude .libs; \
+	   tar cfz $(NAME)-$(VERSION).tar.gz --exclude=build --exclude=.git $(NAME)-$(VERSION); \
 	   rm -rf $(NAME)-$(VERSION)
 
 $(HOME)/.rpmmacros :

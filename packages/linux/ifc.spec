@@ -11,6 +11,8 @@ Packager: david@summersoft.fay.ar.us
 BuildRequires: cmake3
 ExcludeArch: noarch
 
+%global debug_package %{nil} 
+
 %description
 International Fixed Calendar
 
@@ -23,19 +25,19 @@ International Fixed Calendar
 
 %build
 # Build the distribution.
-mkdir -p ../build-ifc
-cd ../build-ifc
+mkdir -p build
+cd build
 if [ -f /usr/bin/cmake3 ]; then export CMAKE=cmake3; else export CMAKE=cmake; fi
-$CMAKE -DIFC_VERSION=%{version} -DIFC_RELEASE=%{release} -DIFC_BUILD=@BUILD@ ../favor-%{version}
+scl enable gcc-toolset-14 "$CMAKE -DIFC_VERSION=%{version} -DIFC_RELEASE=%{release} -DIFC_BUILD=@BUILD@ .."
 make -j `nproc`
 
 %install
-cd ../build-ifc
+cd build
 /bin/rm -rf $RPM_BUILD_ROOT
 mkdir -p $RPM_BUILD_ROOT/usr/bin
 
 # Install executable
-cp ifc $RPM_BUILD_ROOT/usr/bin
+cp ifc/ifc $RPM_BUILD_ROOT/usr/bin
 
 %clean
 rm -rf $RPM_BUILD_ROOT
