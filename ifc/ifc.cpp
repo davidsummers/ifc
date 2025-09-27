@@ -369,12 +369,12 @@ static void MakeCalendar( const uint16_t year_,
 void DateCompare( const uint16_t year_ )
 {
   // Exercise the conversion to and from YMD <-> DAYS_SINCE_EPOCH.
-  for ( greg::sys_days doe = cal::year_month_day{ greg::year( year_ ) / 1 / 1 };
+  for ( greg::sys_days doe = greg::year_month_day{ greg::year( year_ ) / 1 / 1 };
         greg::year_month_day( doe ).year( ) == greg::year( year_ );
         doe = doe + greg::days( 1 ) )
   {
     greg::year_month_day gYmd = doe;
-    ifc::year_month_day  iYmd = doe;
+    ifc::year_month_day  iYmd = ifc::sys_days( doe );
 
     std::cout
       << "Gregorian: "
