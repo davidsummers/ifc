@@ -36,14 +36,18 @@ linux-build:
   image: ${CI_REGISTRY_IMAGE}/$PLATFORM
   stage: build
   script:
-    - cd packages/linux
+    - pushd packages/linux
     - make -j `nproc`
+    - popd
     - mkdir -p rpmbuild/{RPMS,SRPMS}
     - cp -r $HOME/rpmbuild/{RPMS,SRPMS} rpmbuild
     - rm -rf $HOME/rpmbuild
-    - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "rpmbuild/RPMS/x86_64/$PACKAGE_NAME-$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA.$PLATFORM.x86_64.rpm" "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/$PACKAGE_NAME/$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA/$PACKAGE_NAME-$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA.$PLATFORM.x86_64.rpm"'
-    - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "rpmbuild/SRPMS/$PACKAGE_NAME-$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA.$PLATFORM.src.rpm" "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/$PACKAGE_NAME/$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA/$PACKAGE_NAME-$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA.$PLATFORM.src.rpm"'
-
+#    - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "rpmbuild/RPMS/x86_64/$PACKAGE_NAME-$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA.$PLATFORM.x86_64.rpm" "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/$PACKAGE_NAME/$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA/$PACKAGE_NAME-$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA.$PLATFORM.x86_64.rpm"'
+#    - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "rpmbuild/SRPMS/$PACKAGE_NAME-$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA.$PLATFORM.src.rpm" "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/$PACKAGE_NAME/$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA/$PACKAGE_NAME-$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA.$PLATFORM.src.rpm"'
+  artifacts:
+    name: "ifc-$PLATFORM-$CI_COMMIT_SHORT_SHA"
+    paths:
+    - ./rpmbuild
 
 macos-build:
   stage: build
@@ -55,10 +59,15 @@ macos-build:
     - pushd packages/macos
     -   make -j $NPROCS
     - popd
+    - ./build/ifc/ifc --test-only
     - echo "PACKAGE_NAME = $PACKAGE_NAME"
     - echo "VERSION = $VERSION"
     - echo "RELEASE = $RELEASE"
-    - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "build/$PACKAGE_NAME-$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA.dmg" "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/$PACKAGE_NAME/$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA/$PACKAGE_NAME-$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA.dmg"'
+#    - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "build/$PACKAGE_NAME-$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA.dmg" "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/$PACKAGE_NAME/$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA/$PACKAGE_NAME-$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA.dmg"'
+  artifacts:
+    name: "ifc-$PLATFORM-$CI_COMMIT_SHORT_SHA"
+    paths:
+    - ./build/*.dmg
 
 windows-build:
   stage: build
@@ -68,9 +77,12 @@ windows-build:
     - mkdir build
     - cd build
     - cmake ..
-    - cmake --build . --config Debug -j 2
-    - .\bin\Debug\soci_sqlite3_test_static.exe
-    - .\bin\Debug\test_date.exe
-    - .\bin\Debug\test_money.exe
-    - cpack -C Debug
-    - Invoke-RestMethod -Headers @{ "JOB-TOKEN"="$CI_JOB_TOKEN" } -InFile $PACKAGE_NAME-$VERSION-win64.exe -uri "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/$PACKAGE_NAME/$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA/$PACKAGE_NAME-$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA-win64.exe" -Method put
+    - cmake --build . --config Release -j 2
+    - .\ifc\Release\ifc --test-only
+    - cd ..
+#    - cpack -C Release
+#    - Invoke-RestMethod -Headers @{ "JOB-TOKEN"="$CI_JOB_TOKEN" } -InFile $PACKAGE_NAME-$VERSION-win64.exe -uri "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/$PACKAGE_NAME/$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA/$PACKAGE_NAME-$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA-win64.exe" -Method put
+  artifacts:
+    name: "ifc-$PLATFORM-$CI_COMMIT_SHORT_SHA"
+    paths:
+    - ./build/ifc/Release/ifc.exe
