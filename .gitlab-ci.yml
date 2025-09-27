@@ -49,21 +49,25 @@ linux-build:
     paths:
     - ./rpmbuild
 
-#macos-build:
-#  stage: build
-#  tags:
-#    - macos
-#  script:
-#    - "NPROCS=`sysctl hw.logicalcpu | sed -e 's/.*: //'`"
-#    - echo "NPROCS = $NPROCS"
-#    - pushd packages/macos
-#    -   make -j $NPROCS
-#    - popd
-#    - echo "PACKAGE_NAME = $PACKAGE_NAME"
-#    - echo "VERSION = $VERSION"
-#    - echo "RELEASE = $RELEASE"
+macos-build:
+  stage: build
+  tags:
+    - macos
+  script:
+    - "NPROCS=`sysctl hw.logicalcpu | sed -e 's/.*: //'`"
+    - echo "NPROCS = $NPROCS"
+    - pushd packages/macos
+    -   make -j $NPROCS
+    - popd
+    - echo "PACKAGE_NAME = $PACKAGE_NAME"
+    - echo "VERSION = $VERSION"
+    - echo "RELEASE = $RELEASE"
 #    - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "build/$PACKAGE_NAME-$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA.dmg" "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/$PACKAGE_NAME/$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA/$PACKAGE_NAME-$VERSION-$RELEASE.$CI_COMMIT_SHORT_SHA.dmg"'
-#
+  artifacts:
+    name: "ifc-$PLATFORM-$CI_COMMIT_SHORT_SHA"
+    paths:
+    - ./build/*.dmg
+
 #windows-build:
 #  stage: build
 #  tags:
