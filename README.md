@@ -29,3 +29,4 @@ The year has 13 months of:
 The two special days are counted as day 29 of each month but are not on a
 weekeday. They are graphically shown as after Saturday and before Sunday.
 
+This code runs on Linux, Macos, and Windows.
